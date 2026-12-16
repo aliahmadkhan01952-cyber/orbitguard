@@ -1,0 +1,6 @@
+pandas
+numpy
+xgboost
+streamlit>=1.50
+plotly
+joblib
