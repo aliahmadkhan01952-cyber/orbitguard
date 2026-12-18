@@ -16,38 +16,112 @@ ACCENT, RED, GREEN, AMBER = "#6366f1", "#ef4444", "#10b981", "#f59e0b"
 st.set_page_config(page_title="OrbitGuard", page_icon="🛰️", layout="wide")
 
 st.markdown("""<style>
-.block-container{padding-top:1.4rem;max-width:1180px}
-.hero{background:linear-gradient(135deg,#0f172a 0%,#312e81 55%,#6366f1 100%);border-radius:22px;
- padding:34px 40px;margin-bottom:22px}
-.hero .t{font-size:2.2rem;font-weight:800;color:#fff;line-height:1.15}
-.hero .s{margin-top:10px;color:#c7d2fe;font-size:1.05rem;max-width:760px}
-.card{border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.07);border-radius:16px;
- padding:18px 20px;height:100%}
-.card .lbl{font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;opacity:.7}
-.card .val{font-size:1.85rem;font-weight:800;margin-top:4px}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+html,body,.stApp,.stMarkdown,p,label,h1,h2,h3,h4,button,input,textarea{font-family:'Inter',system-ui,sans-serif}
+.stApp{background:radial-gradient(1100px 480px at 8% -8%,rgba(99,102,241,.17),transparent),
+ radial-gradient(900px 420px at 100% 0%,rgba(16,185,129,.10),transparent)}
+header[data-testid="stHeader"]{background:transparent}
+footer{visibility:hidden}
+.block-container{padding-top:1.3rem;max-width:1200px;animation:fade .4s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.35)}50%{box-shadow:0 0 0 12px rgba(239,68,68,0)}}
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#0f172a,#312e81,#6366f1,#7c3aed);
+ background-size:240% 240%;animation:flow 14s ease infinite;border-radius:24px;padding:40px 44px;margin-bottom:24px;
+ box-shadow:0 20px 50px rgba(79,70,229,.28)}
+.hero:after{content:"";position:absolute;right:-70px;top:-70px;width:280px;height:280px;border-radius:50%;
+ border:2px solid rgba(255,255,255,.18);box-shadow:0 0 0 38px rgba(255,255,255,.05),0 0 0 78px rgba(255,255,255,.04)}
+.hero .t{font-size:2.3rem;font-weight:800;color:#fff;line-height:1.15;letter-spacing:-.02em;position:relative}
+.hero .s{margin-top:12px;color:#c7d2fe;font-size:1.05rem;max-width:720px;position:relative}
+/* page header */
+.ph{display:flex;align-items:center;gap:14px;margin:4px 0 10px}
+.ph .pi{width:50px;height:50px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:25px;
+ background:linear-gradient(135deg,#6366f1,#8b5cf6);box-shadow:0 8px 20px rgba(99,102,241,.35)}
+.ph .pt{font-size:1.75rem;font-weight:800;letter-spacing:-.02em}
+/* cards */
+.card{position:relative;border:1px solid rgba(127,127,127,.25);background:rgba(127,127,127,.07);backdrop-filter:blur(6px);
+ border-radius:18px;padding:18px 20px;height:100%;border-top:3px solid var(--tone,#6366f1);transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(99,102,241,.2)}
+.card .ic{position:absolute;right:16px;top:14px;font-size:1.5rem;opacity:.9}
+.card .lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;opacity:.7;font-weight:600}
+.card .val{font-size:1.9rem;font-weight:800;margin-top:6px;letter-spacing:-.02em}
 .card .sub{font-size:.85rem;opacity:.7;margin-top:2px}
-.step .n{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;
- background:#6366f1;color:#fff;font-weight:700;margin-bottom:8px}
-.verdict{border-radius:16px;padding:18px 22px;margin:6px 0 14px}
-.verdict.hi{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.55)}
+.step .n{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:11px;
+ background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:800;margin-bottom:10px}
+.verdict{border-radius:18px;padding:18px 22px;margin:6px 0 14px}
+.verdict.hi{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.55);animation:pulse 2.4s infinite}
 .verdict.lo{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.55)}
 .verdict .h{font-size:1.25rem;font-weight:800}
-.brand{font-size:1.35rem;font-weight:800;margin-bottom:2px}
+.chip{display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(99,102,241,.14);
+ border:1px solid rgba(99,102,241,.4);font-size:.84rem;margin:0 8px 10px 0;font-weight:500}
 .muted{opacity:.7;font-size:.88rem}
-.card{transition:transform .15s, box-shadow .15s}
-.card:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(99,102,241,.18)}
-.chip{display:inline-block;padding:5px 13px;border-radius:999px;background:rgba(99,102,241,.14);
- border:1px solid rgba(99,102,241,.4);font-size:.84rem;margin:0 8px 8px 0}
-button[data-baseweb="tab"]{font-weight:700;font-size:1rem}
-[data-testid="stPlotlyChart"]{border:1px solid rgba(127,127,127,.2);border-radius:16px;padding:6px;
- background:rgba(127,127,127,.04)}
-h2,h3{letter-spacing:-.01em}
+/* buttons */
+.stButton>button,.stDownloadButton>button,[data-testid="stFormSubmitButton"]>button{border-radius:13px;padding:.55rem 1.1rem;
+ font-weight:600;border:1px solid rgba(99,102,241,.5);transition:all .18s}
+.stButton>button:hover,.stDownloadButton>button:hover,[data-testid="stFormSubmitButton"]>button:hover{
+ transform:translateY(-2px);border-color:#6366f1;box-shadow:0 8px 20px rgba(99,102,241,.25)}
+button[kind="primary"],button[kind="primaryFormSubmit"],[data-testid^="stBaseButton-primary"]{
+ background:linear-gradient(135deg,#6366f1,#8b5cf6)!important;color:#fff!important;border:none!important;
+ box-shadow:0 8px 20px rgba(99,102,241,.35)}
+/* tabs */
+button[data-baseweb="tab"]{font-weight:700;font-size:.98rem;border-radius:12px 12px 0 0;padding:10px 18px}
+[data-baseweb="tab-highlight"]{background:#6366f1;height:3px;border-radius:3px}
+[data-baseweb="tab-border"]{background:rgba(127,127,127,.2)}
+/* inputs */
+[data-baseweb="input"],[data-baseweb="select"]>div{border-radius:12px!important}
+[data-testid="stSlider"] [role="slider"]{background:#6366f1;border-color:#6366f1}
+[data-testid="stFileUploaderDropzone"]{border:2px dashed rgba(99,102,241,.55);border-radius:20px;padding:30px;
+ background:rgba(99,102,241,.06);transition:all .2s}
+[data-testid="stFileUploaderDropzone"]:hover{background:rgba(99,102,241,.13);border-color:#6366f1}
+[data-testid="stPlotlyChart"],[data-testid="stDataFrame"]{border:1px solid rgba(127,127,127,.2);border-radius:18px;
+ padding:6px;background:rgba(127,127,127,.04);overflow:hidden}
+[data-testid="stExpander"]{border-radius:14px}
+/* main radio = pills */
+[data-testid="stMain"] div[role="radiogroup"]{gap:8px;flex-wrap:wrap}
+[data-testid="stMain"] div[role="radiogroup"] label{border:1px solid rgba(127,127,127,.3);border-radius:999px;padding:7px 16px;
+ background:rgba(127,127,127,.07);transition:all .15s}
+[data-testid="stMain"] div[role="radiogroup"] label>div:first-child{display:none}
+[data-testid="stMain"] div[role="radiogroup"] label:hover{border-color:#6366f1}
+[data-testid="stMain"] div[role="radiogroup"] label:has(input:checked){background:linear-gradient(135deg,#6366f1,#8b5cf6);
+ border-color:transparent}
+[data-testid="stMain"] div[role="radiogroup"] label:has(input:checked) *{color:#fff!important}
+/* sidebar */
+[data-testid="stSidebar"]{background:linear-gradient(185deg,#0b1020 0%,#1e1b4b 100%)}
+[data-testid="stSidebar"] *{color:#e0e7ff}
+[data-testid="stSidebar"] hr{border-color:rgba(255,255,255,.12)}
+.brand{display:flex;align-items:center;gap:12px;margin:4px 0 4px}
+.brand .lg{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:23px;
+ background:linear-gradient(135deg,#6366f1,#a78bfa);box-shadow:0 8px 22px rgba(99,102,241,.5)}
+.brand .nm{font-size:1.3rem;font-weight:800;color:#fff!important}
+[data-testid="stSidebar"] div[role="radiogroup"]{gap:4px}
+[data-testid="stSidebar"] div[role="radiogroup"] label{width:100%;padding:11px 14px;border-radius:13px;transition:all .15s;margin:0}
+[data-testid="stSidebar"] div[role="radiogroup"] label>div:first-child{display:none}
+[data-testid="stSidebar"] div[role="radiogroup"] label:hover{background:rgba(255,255,255,.09);transform:translateX(3px)}
+[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked){background:linear-gradient(135deg,#6366f1,#8b5cf6);
+ box-shadow:0 8px 20px rgba(99,102,241,.45)}
+[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) *{color:#fff!important;font-weight:700}
+.sb-card{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);border-radius:16px;padding:14px;font-size:.84rem}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#34d399;margin-right:7px;box-shadow:0 0 10px #34d399}
 </style>""", unsafe_allow_html=True)
 
 
+ICONS = [("Events", "🛰️"), ("High-risk", "⚠️"), ("Ranking", "📈"), ("precision", "🎯"), ("Precision", "🎯"),
+         ("Recall", "📡"), ("F2", "🏆"), ("Alert", "🚨"), ("Critical", "🔥"), ("Highest", "📍"), ("Typical", "📊"),
+         ("Caught", "✅"), ("False", "⚠️"), ("Missed", "❌"), ("Messages", "✉️"), ("inputs", "🧩"), ("Chance", "🎲"),
+         ("Risk", "☄️"), ("Actual", "🔎"), ("threshold", "🎚️")]
+TONES = [("Critical", RED), ("Missed", RED), ("False", AMBER), ("Alert", AMBER), ("Caught", GREEN)]
+
+
 def card(label, value, sub=""):
-    return (f'<div class="card"><div class="lbl">{label}</div><div class="val">{value}</div>'
-            f'<div class="sub">{sub}</div></div>')
+    ic = next((i for k, i in ICONS if k.lower() in label.lower()), "✨")
+    tone = next((c for k, c in TONES if k.lower() in label.lower()), ACCENT)
+    return (f'<div class="card" style="--tone:{tone}"><div class="ic">{ic}</div><div class="lbl">{label}</div>'
+            f'<div class="val">{value}</div><div class="sub">{sub}</div></div>')
+
+
+def head(icon, title):
+    st.markdown(f'<div class="ph"><div class="pi">{icon}</div><div class="pt">{title}</div></div>', unsafe_allow_html=True)
 
 
 def verdict(alert, p=None):
@@ -91,14 +165,15 @@ def go_to(page):
 
 
 with st.sidebar:
-    st.markdown('<div class="brand">🛰️ OrbitGuard</div><div class="muted">Satellite collision risk assistant</div>',
-                unsafe_allow_html=True)
+    st.markdown('<div class="brand"><div class="lg">🛰️</div><div><div class="nm">OrbitGuard</div>'
+                '<div class="muted">Collision risk assistant</div></div></div>', unsafe_allow_html=True)
     st.write("")
     page = st.radio("Menu", PAGES, key="nav", label_visibility="collapsed")
-    st.divider()
-    st.markdown(f'<div class="muted">Trained on <b>{meta["events"]:,}</b> real close approaches '
-                f'({meta["high"]} high-risk). ESA Kelvins dataset.<br><br>Research prototype, '
-                f'not for operational decisions.</div>', unsafe_allow_html=True)
+    st.write("")
+    st.markdown(f'<div class="sb-card"><span class="dot"></span><b>Model ready</b><br><br>'
+                f'{meta["events"]:,} real close approaches<br>{meta["high"]} high-risk events<br>'
+                f'{meta["folds"]}-fold cross-validated<br><br><span class="muted">ESA Kelvins dataset.<br>'
+                f'Research prototype, not for operational decisions.</span></div>', unsafe_allow_html=True)
 
 
 def sty(f, h=340):
@@ -164,7 +239,7 @@ if page == PAGES[0]:
 
 # ------------------------------------------------------------------ ASSESS
 elif page == PAGES[1]:
-    st.header("Assess one close approach")
+    head("🔮", "Assess one close approach")
     st.caption("Enter the latest values from 2+ days before the closest approach, or try an example.")
     if not HAS_QUICK:
         st.info("This page needs the newest model file. Run the latest train.py and replace model.joblib.")
@@ -384,7 +459,7 @@ elif page == PAGES[2]:
 
 # ------------------------------------------------------------------ EXPLORE
 elif page == PAGES[3]:
-    st.header("Explore real events")
+    head("🔎", "Explore real events")
     st.caption("Every score here comes from a model that never saw that event (cross-validation).")
     view = st.radio("Show", ["All", "Alerts only", "Missed by the model"], horizontal=True)
     ids = P.sort_values(ascending=False).index
@@ -416,7 +491,7 @@ elif page == PAGES[3]:
 
 # ------------------------------------------------------------------ PERFORMANCE
 elif page == PAGES[4]:
-    st.header("How good is the model?")
+    head("📊", "How good is the model?")
     st.caption(f"{meta['folds']}-fold cross-validation on all {meta['events']:,} events. Baseline = flag an event "
                "if its latest risk is already high.")
     c = st.columns(4)
@@ -457,7 +532,7 @@ elif page == PAGES[4]:
 
 # ------------------------------------------------------------------ GUIDE
 else:
-    st.header("Guide")
+    head("📘", "Guide")
     st.markdown(f"""
 **The problem.** Thousands of debris pieces orbit Earth. When one passes close to a satellite, the operator must decide
 days ahead whether to burn fuel to dodge it. Too many alarms waste fuel; a missed one can destroy a satellite.
