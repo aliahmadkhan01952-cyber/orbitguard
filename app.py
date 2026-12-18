@@ -200,45 +200,124 @@ elif page == PAGES[1]:
 
 # ------------------------------------------------------------------ BATCH
 elif page == PAGES[2]:
-    st.header("Score a whole file")
-    st.caption("Upload conjunction messages in the ESA format. Only messages 2+ days before closest approach are used. "
-               "This uses the full model.")
+    st.header("Score a file")
+    st.caption("Upload conjunction messages in the ESA format (CSV or ZIP). Only messages received 2+ days before the "
+               "closest approach are used. Scoring uses the full model.")
     s = st.columns(3)
-    s[0].markdown('<div class="card step"><div class="n">1</div><b>Get a file</b><div class="muted">Use your own '
-                  'CSV or the example below.</div></div>', unsafe_allow_html=True)
-    s[1].markdown('<div class="card step"><div class="n">2</div><b>Upload it</b><div class="muted">Needs columns '
-                  'event_id, time_to_tca, risk.</div></div>', unsafe_allow_html=True)
-    s[2].markdown('<div class="card step"><div class="n">3</div><b>Read the ranking</b><div class="muted">'
-                  'Download the scored list.</div></div>', unsafe_allow_html=True)
+    for col, n, t, d in zip(s, "123", ["Add a file", "Check the data", "Read the ranking"],
+            ["Upload your own, or try the built-in real example.", "See how many model inputs your file covers.",
+             "Adjust sensitivity, open any event, download results."]):
+        col.markdown(f'<div class="card step"><div class="n">{n}</div><b>{t}</b><div class="muted">{d}</div></div>',
+                     unsafe_allow_html=True)
     st.write("")
+    c1, c2, c3 = st.columns([1, 1, 3])
     if "example" in D:
-        st.download_button("⬇️ Download example file", D["example"].to_csv(index=False), "example_upload.csv")
-    up = st.file_uploader("Upload CSV", type="csv")
-    if up is not None:
-        try:
-            raw = pd.read_csv(up)
-            miss = {"event_id", "time_to_tca", "risk"} - set(raw.columns)
-            if miss:
-                st.error(f"Missing required columns: {sorted(miss)}")
-            else:
+        c1.download_button("⬇️ Example file", D["example"].to_csv(index=False), "example_upload.csv", width="stretch")
+        c2.button("▶ Try the example", on_click=lambda: st.session_state.update(use_ex=True), width="stretch")
+    up = st.file_uploader("Upload CSV or ZIP", type=["csv", "zip"])
+    raw, src = None, None
+    try:
+        if up is not None:
+            src = up.name
+            comp = "zip" if up.name.lower().endswith(".zip") else "infer"
+            try:
+                raw = pd.read_csv(up, compression=comp)
+            except Exception:
+                up.seek(0)
+                raw = pd.read_csv(up, sep=None, engine="python", compression=comp)
+            st.session_state["use_ex"] = False
+        elif st.session_state.get("use_ex") and "example" in D:
+            raw, src = D["example"].copy(), "built-in example"
+    except Exception as ex:
+        st.error(f"Could not read this file: {ex}")
+    if raw is not None:
+        miss = {"event_id", "time_to_tca", "risk"} - set(raw.columns)
+        if miss:
+            st.error(f"Your file is missing required columns: {sorted(miss)}")
+            st.stop()
+        key = (src, len(raw))
+        if st.session_state.get("sc_key") != key:
+            with st.status("Scoring your file...", expanded=False) as stt:
+                stt.update(label="Building features...")
                 F = build_features(raw)
-                if F.empty:
-                    st.warning("No messages found that are 2+ days before closest approach.")
-                else:
+                if not F.empty:
+                    stt.update(label="Scoring events...")
                     pr = pd.Series(model.predict_proba(F.reindex(columns=COLS))[:, 1], index=F.index)
-                    out = pd.DataFrame({"Chance of high risk": (pr * 100).round(1), "Status": np.where(pr >= THR, "🚨 Alert", "OK"),
-                                        "Latest risk": F["risk"].round(2), "Messages": F["n_messages"]})
-                    out = out.sort_values("Chance of high risk", ascending=False)
-                    c = st.columns(3)
-                    c[0].markdown(card("Events scored", f"{len(out):,}"), unsafe_allow_html=True)
-                    c[1].markdown(card("Alerts raised", f"{int((pr >= THR).sum())}"), unsafe_allow_html=True)
-                    c[2].markdown(card("Highest chance", f"{pr.max():.0%}"), unsafe_allow_html=True)
-                    st.write("")
-                    st.dataframe(out, width="stretch", column_config={"Chance of high risk":
-                        st.column_config.ProgressColumn(format="%.1f%%", min_value=0, max_value=100)})
-                    st.download_button("⬇️ Download results (CSV)", out.to_csv(), "scored_events.csv", type="primary")
-        except Exception as ex:
-            st.error(f"Could not process this file: {ex}")
+                    srt = raw.sort_values(["event_id", "time_to_tca"], ascending=[True, False])
+                    fin = srt.groupby("event_id").tail(1).set_index("event_id")
+                    fin = fin[(fin.time_to_tca < 1) & np.isfinite(fin["risk"])]
+                    st.session_state.update(sc_key=key, sc_F=F, sc_pr=pr, sc_act=fin["risk"].reindex(F.index), sc_raw=raw)
+                stt.update(label="Done", state="complete")
+        if st.session_state.get("sc_key") != key:
+            st.warning("No messages found that are 2+ days before the closest approach, so nothing can be scored.")
+            st.stop()
+        F, pr, act, raw = (st.session_state[k] for k in ("sc_F", "sc_pr", "sc_act", "sc_raw"))
+        present = sum(1 for c in COLS if c in F.columns and F[c].notna().any())
+        cov = present / len(COLS)
+        thr_u = st.slider("Alert sensitivity: alert when the chance is above", 1, 95, int(round(THR * 100)),
+                          format="%d%%", help="Lower = more alerts (fewer misses, more false alarms).") / 100
+        alert = pr >= thr_u
+        k = st.columns(4)
+        k[0].markdown(card("Events scored", f"{len(pr):,}", f"from {len(raw):,} messages"), unsafe_allow_html=True)
+        k[1].markdown(card("Alerts", f"{int(alert.sum())}", f"at {thr_u:.0%} sensitivity"), unsafe_allow_html=True)
+        k[2].markdown(card("Highest chance", f"{pr.max():.0%}"), unsafe_allow_html=True)
+        k[3].markdown(card("Data coverage", f"{cov:.0%}", f"{present} of {len(COLS)} model inputs"), unsafe_allow_html=True)
+        if cov < 0.6:
+            st.warning("Your file has only some of the inputs the model was trained on. Missing inputs are treated as "
+                       "unknown, so these scores are less reliable than scores for full ESA data.")
+        out = pd.DataFrame({"Chance of high risk": (pr * 100).round(1), "Status": np.where(alert, "🚨 Alert", "OK"),
+                            "Latest risk": F["risk"].round(2), "Messages": F["n_messages"].astype(int)})
+        known = act.notna()
+        if known.any():
+            hi = act >= HIGH
+            out["Actual final risk"] = act.round(2)
+            out["Outcome"] = np.select([known & alert & hi, known & alert & ~hi, known & ~alert & hi, known & ~alert & ~hi],
+                                       ["✅ Caught", "⚠️ False alarm", "❌ Missed", "✅ Correctly safe"], "")
+        out = out.sort_values("Chance of high risk", ascending=False)
+        st.write("")
+        st.dataframe(out, width="stretch", column_config={"Chance of high risk": st.column_config.ProgressColumn(
+            format="%.1f%%", min_value=0, max_value=100)})
+        d1, d2, _ = st.columns([1, 1, 3])
+        d1.download_button("⬇️ All results", out.to_csv(), "scored_events.csv", type="primary", width="stretch")
+        d2.download_button("⬇️ Alerts only", out[out.Status != "OK"].to_csv(), "alerts.csv", width="stretch")
+        if known.any():
+            st.subheader("Check against the real outcomes in this file")
+            hi = act[known] >= HIGH
+            al = alert[known]
+            v = st.columns(3)
+            v[0].markdown(card("Caught", f"{int((al & hi).sum())}", f"of {int(hi.sum())} high-risk events"), unsafe_allow_html=True)
+            v[1].markdown(card("False alarms", f"{int((al & ~hi).sum())}"), unsafe_allow_html=True)
+            v[2].markdown(card("Missed", f"{int((~al & hi).sum())}"), unsafe_allow_html=True)
+            st.caption("This file contains finished events, so the model can be checked. If the file is part of ESA's "
+                       "training data, the model has already seen it and results will look better than in real use.")
+        g1, g2 = st.columns(2)
+        hf = px.histogram(pr * 100, nbins=20, log_y=True, title="Spread of scores", color_discrete_sequence=[ACCENT],
+                          labels={"value": "Chance of high risk (%)"})
+        hf.add_vline(x=thr_u * 100, line_dash="dash", line_color=AMBER)
+        g1.plotly_chart(hf.update_layout(showlegend=False, height=330), width="stretch")
+        t10 = (pr * 100).sort_values(ascending=False).head(10)
+        bf = px.bar(x=t10.index.astype(str), y=t10.values, title="Top 10 events",
+                    color=np.where(t10.values >= thr_u * 100, "Alert", "OK"),
+                    color_discrete_map={"Alert": RED, "OK": ACCENT}, labels={"x": "Event", "y": "Chance (%)", "color": ""})
+        g2.plotly_chart(bf.update_layout(height=330), width="stretch")
+        st.subheader("Open one event")
+        ev = st.selectbox("Event", list(out.index), format_func=lambda i: f"Event {i}  ·  {pr[i]:.0%}")
+        st.markdown(verdict(bool(alert[ev]), float(pr[ev])), unsafe_allow_html=True)
+        h = raw[raw.event_id == ev].sort_values("time_to_tca", ascending=False)
+        used, unused = h[h.time_to_tca >= 2], h[h.time_to_tca < 2]
+        tf = go.Figure(go.Scatter(x=used.time_to_tca, y=used.risk, mode="lines+markers", name="Used by the model",
+                                  line=dict(color=ACCENT, width=3)))
+        if len(unused):
+            tf.add_trace(go.Scatter(x=unused.time_to_tca, y=unused.risk, mode="markers", name="Too late (not used)",
+                                    marker=dict(color="gray", size=9, symbol="circle-open")))
+        tf.add_vline(x=2, line_dash="dot", annotation_text="Decision point: 2 days")
+        tf.add_hline(y=HIGH, line_dash="dash", line_color=AMBER, annotation_text="High-risk line")
+        tf.update_xaxes(autorange="reversed", title="Days before closest approach")
+        tf.update_yaxes(title="Risk (log10)")
+        tf.update_layout(height=340, margin=dict(l=10, r=10, t=40, b=10), title="Warnings for this event")
+        t1, t2 = st.columns(2)
+        t1.plotly_chart(tf, width="stretch")
+        t2.plotly_chart(drivers(model, F.loc[[ev]].reindex(columns=COLS)), width="stretch")
 
 # ------------------------------------------------------------------ EXPLORE
 elif page == PAGES[3]:
