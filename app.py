@@ -7,6 +7,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 import xgboost as xgb
+from plotly.subplots import make_subplots
 
 from train import build_features
 
@@ -33,6 +34,13 @@ st.markdown("""<style>
 .verdict .h{font-size:1.25rem;font-weight:800}
 .brand{font-size:1.35rem;font-weight:800;margin-bottom:2px}
 .muted{opacity:.7;font-size:.88rem}
+.card{transition:transform .15s, box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(99,102,241,.18)}
+.chip{display:inline-block;padding:5px 13px;border-radius:999px;background:rgba(99,102,241,.14);
+ border:1px solid rgba(99,102,241,.4);font-size:.84rem;margin:0 8px 8px 0}
+button[data-baseweb="tab"]{font-weight:700;font-size:1rem}
+[data-testid="stPlotlyChart"]{border:1px solid rgba(127,127,127,.2);border-radius:16px;padding:6px;
+ background:rgba(127,127,127,.04)}
 h2,h3{letter-spacing:-.01em}
 </style>""", unsafe_allow_html=True)
 
@@ -91,6 +99,12 @@ with st.sidebar:
     st.markdown(f'<div class="muted">Trained on <b>{meta["events"]:,}</b> real close approaches '
                 f'({meta["high"]} high-risk). ESA Kelvins dataset.<br><br>Research prototype, '
                 f'not for operational decisions.</div>', unsafe_allow_html=True)
+
+
+def sty(f, h=340):
+    f.update_layout(height=h, margin=dict(l=10, r=10, t=50, b=10), paper_bgcolor="rgba(0,0,0,0)",
+                    plot_bgcolor="rgba(0,0,0,0)", title_font=dict(size=15), legend=dict(orientation="h", y=-0.18))
+    return f
 
 
 def gauge(p, thr):
@@ -200,21 +214,14 @@ elif page == PAGES[1]:
 
 # ------------------------------------------------------------------ BATCH
 elif page == PAGES[2]:
-    st.header("Score a file")
-    st.caption("Upload conjunction messages in the ESA format (CSV or ZIP). Only messages received 2+ days before the "
-               "closest approach are used. Scoring uses the full model.")
-    s = st.columns(3)
-    for col, n, t, d in zip(s, "123", ["Add a file", "Check the data", "Read the ranking"],
-            ["Upload your own, or try the built-in real example.", "See how many model inputs your file covers.",
-             "Adjust sensitivity, open any event, download results."]):
-        col.markdown(f'<div class="card step"><div class="n">{n}</div><b>{t}</b><div class="muted">{d}</div></div>',
-                     unsafe_allow_html=True)
-    st.write("")
+    st.markdown('<div class="hero"><div class="t">Upload a file. Get the whole picture.</div><div class="s">Drop in '
+                'conjunction messages (CSV or ZIP, ESA format) and the dashboard below builds itself: alerts, risk '
+                'tiers, charts and a deep dive on every event.</div></div>', unsafe_allow_html=True)
     c1, c2, c3 = st.columns([1, 1, 3])
     if "example" in D:
         c1.download_button("⬇️ Example file", D["example"].to_csv(index=False), "example_upload.csv", width="stretch")
-        c2.button("▶ Try the example", on_click=lambda: st.session_state.update(use_ex=True), width="stretch")
-    up = st.file_uploader("Upload CSV or ZIP", type=["csv", "zip"])
+        c2.button("▶ Try the example", on_click=lambda: st.session_state.update(use_ex=True), width="stretch", type="primary")
+    up = st.file_uploader("Upload CSV or ZIP", type=["csv", "zip"], label_visibility="collapsed")
     raw, src = None, None
     try:
         if up is not None:
@@ -230,77 +237,120 @@ elif page == PAGES[2]:
             raw, src = D["example"].copy(), "built-in example"
     except Exception as ex:
         st.error(f"Could not read this file: {ex}")
-    if raw is not None:
-        miss = {"event_id", "time_to_tca", "risk"} - set(raw.columns)
-        if miss:
-            st.error(f"Your file is missing required columns: {sorted(miss)}")
-            st.stop()
-        key = (src, len(raw))
-        if st.session_state.get("sc_key") != key:
-            with st.status("Scoring your file...", expanded=False) as stt:
-                stt.update(label="Building features...")
-                F = build_features(raw)
-                if not F.empty:
-                    stt.update(label="Scoring events...")
-                    pr = pd.Series(model.predict_proba(F.reindex(columns=COLS))[:, 1], index=F.index)
-                    srt = raw.sort_values(["event_id", "time_to_tca"], ascending=[True, False])
-                    fin = srt.groupby("event_id").tail(1).set_index("event_id")
-                    fin = fin[(fin.time_to_tca < 1) & np.isfinite(fin["risk"])]
-                    st.session_state.update(sc_key=key, sc_F=F, sc_pr=pr, sc_act=fin["risk"].reindex(F.index), sc_raw=raw)
-                stt.update(label="Done", state="complete")
-        if st.session_state.get("sc_key") != key:
-            st.warning("No messages found that are 2+ days before the closest approach, so nothing can be scored.")
-            st.stop()
-        F, pr, act, raw = (st.session_state[k] for k in ("sc_F", "sc_pr", "sc_act", "sc_raw"))
-        present = sum(1 for c in COLS if c in F.columns and F[c].notna().any())
-        cov = present / len(COLS)
-        thr_u = st.slider("Alert sensitivity: alert when the chance is above", 1, 95, int(round(THR * 100)),
-                          format="%d%%", help="Lower = more alerts (fewer misses, more false alarms).") / 100
-        alert = pr >= thr_u
-        k = st.columns(4)
-        k[0].markdown(card("Events scored", f"{len(pr):,}", f"from {len(raw):,} messages"), unsafe_allow_html=True)
-        k[1].markdown(card("Alerts", f"{int(alert.sum())}", f"at {thr_u:.0%} sensitivity"), unsafe_allow_html=True)
-        k[2].markdown(card("Highest chance", f"{pr.max():.0%}"), unsafe_allow_html=True)
-        k[3].markdown(card("Data coverage", f"{cov:.0%}", f"{present} of {len(COLS)} model inputs"), unsafe_allow_html=True)
-        if cov < 0.6:
-            st.warning("Your file has only some of the inputs the model was trained on. Missing inputs are treated as "
-                       "unknown, so these scores are less reliable than scores for full ESA data.")
-        out = pd.DataFrame({"Chance of high risk": (pr * 100).round(1), "Status": np.where(alert, "🚨 Alert", "OK"),
-                            "Latest risk": F["risk"].round(2), "Messages": F["n_messages"].astype(int)})
-        known = act.notna()
-        if known.any():
-            hi = act >= HIGH
-            out["Actual final risk"] = act.round(2)
-            out["Outcome"] = np.select([known & alert & hi, known & alert & ~hi, known & ~alert & hi, known & ~alert & ~hi],
-                                       ["✅ Caught", "⚠️ False alarm", "❌ Missed", "✅ Correctly safe"], "")
-        out = out.sort_values("Chance of high risk", ascending=False)
-        st.write("")
-        st.dataframe(out, width="stretch", column_config={"Chance of high risk": st.column_config.ProgressColumn(
+    if raw is None:
+        st.info("Upload a file or press **Try the example** to see the dashboard.")
+        st.stop()
+    miss = {"event_id", "time_to_tca", "risk"} - set(raw.columns)
+    if miss:
+        st.error(f"Your file is missing required columns: {sorted(miss)}")
+        st.stop()
+    key = (src, len(raw))
+    if st.session_state.get("sc_key") != key:
+        with st.status("Building your dashboard...", expanded=False) as stt:
+            F = build_features(raw)
+            if not F.empty:
+                Fm = F.reindex(columns=COLS)
+                pr = pd.Series(model.predict_proba(Fm)[:, 1], index=F.index)
+                srt = raw.sort_values(["event_id", "time_to_tca"], ascending=[True, False])
+                fin = srt.groupby("event_id").tail(1).set_index("event_id")
+                fin = fin[(fin.time_to_tca < 1) & np.isfinite(fin["risk"])]
+                top = pr.sort_values(ascending=False).head(300).index
+                cb = np.abs(model.get_booster().predict(xgb.DMatrix(Fm.loc[top]), pred_contribs=True)[:, :-1]).mean(0)
+                st.session_state.update(sc_key=key, sc_F=F, sc_pr=pr, sc_act=fin["risk"].reindex(F.index), sc_raw=raw,
+                                        sc_glob=pd.Series(cb, index=COLS))
+            stt.update(label="Dashboard ready", state="complete")
+    if st.session_state.get("sc_key") != key:
+        st.warning("No messages found that are 2+ days before the closest approach, so nothing can be scored.")
+        st.stop()
+    F, pr, act, raw, glob = (st.session_state[k] for k in ("sc_F", "sc_pr", "sc_act", "sc_raw", "sc_glob"))
+    present = [c for c in COLS if c in F.columns and F[c].notna().any()]
+    cov = len(present) / len(COLS)
+    thr_u = st.slider("Alert sensitivity: alert when the chance is above", 1, 95, int(round(THR * 100)),
+                      format="%d%%", help="Lower = more alerts (fewer misses, more false alarms).") / 100
+    alert = pr >= thr_u
+    tier = pd.cut(pr, [-1, thr_u / 2, thr_u, max(0.6, thr_u + 0.01), 2],
+                  labels=["Low", "Watch", "Alert", "Critical"]).astype(str)
+    st.markdown(f'<span class="chip">📄 {src}</span><span class="chip">{len(raw):,} messages</span>'
+                f'<span class="chip">{len(pr):,} events scored</span><span class="chip">{cov:.0%} of model inputs found</span>',
+                unsafe_allow_html=True)
+    k = st.columns(5)
+    k[0].markdown(card("Events", f"{len(pr):,}", "scored"), unsafe_allow_html=True)
+    k[1].markdown(card("Alerts", f"{int(alert.sum())}", f"{alert.mean():.0%} of events"), unsafe_allow_html=True)
+    k[2].markdown(card("Critical", f"{int((tier == 'Critical').sum())}", "needs action now"), unsafe_allow_html=True)
+    k[3].markdown(card("Highest chance", f"{pr.max():.0%}", f"event {pr.idxmax()}"), unsafe_allow_html=True)
+    k[4].markdown(card("Typical chance", f"{pr.median():.1%}", "median event"), unsafe_allow_html=True)
+    if cov < 0.6:
+        st.warning("Your file has only some of the inputs the model was trained on. Missing inputs are treated as "
+                   "unknown, so these scores are less reliable than scores for full ESA data.")
+    st.write("")
+    out = pd.DataFrame({"Chance of high risk": (pr * 100).round(1), "Tier": tier, "Status": np.where(alert, "🚨 Alert", "OK"),
+                        "Latest risk": F["risk"].round(2), "Messages": F["n_messages"].astype(int)})
+    known = act.notna()
+    if known.any():
+        hi = act >= HIGH
+        out["Actual final risk"] = act.round(2)
+        out["Outcome"] = np.select([known & alert & hi, known & alert & ~hi, known & ~alert & hi, known & ~alert & ~hi],
+                                   ["✅ Caught", "⚠️ False alarm", "❌ Missed", "✅ Correctly safe"], "")
+    out = out.sort_values("Chance of high risk", ascending=False)
+    TC = {"Critical": RED, "Alert": AMBER, "Watch": ACCENT, "Low": GREEN}
+    tOv, tEv, tDive, tQ = st.tabs(["📈 Overview", "🎯 Events", "🔬 Deep dive", "🧪 Data quality"])
+
+    with tOv:
+        r1 = st.columns(3)
+        cnt = tier.value_counts().reindex(["Critical", "Alert", "Watch", "Low"]).fillna(0)
+        dn = go.Figure(go.Pie(labels=cnt.index, values=cnt.values, hole=.62, sort=False,
+                              marker=dict(colors=[TC[i] for i in cnt.index]), textinfo="value"))
+        dn.update_layout(title="Risk tiers", annotations=[dict(text=f"{len(pr):,}<br>events", showarrow=False, font_size=15)])
+        r1[0].plotly_chart(sty(dn), width="stretch")
+        hf = px.histogram(pr * 100, nbins=25, log_y=True, title="Spread of scores", color_discrete_sequence=[ACCENT],
+                          labels={"value": "Chance of high risk (%)"})
+        hf.add_vline(x=thr_u * 100, line_dash="dash", line_color=AMBER)
+        r1[1].plotly_chart(sty(hf.update_layout(showlegend=False)), width="stretch")
+        t10 = (pr * 100).sort_values().tail(10)
+        bf = go.Figure(go.Bar(x=t10.values, y=t10.index.astype(str), orientation="h",
+                              marker_color=[TC[tier[i]] for i in t10.index], text=[f"{v:.0f}%" for v in t10.values]))
+        bf.update_layout(title="Top 10 events", xaxis_title="Chance (%)", yaxis_type="category")
+        r1[2].plotly_chart(sty(bf), width="stretch")
+        mx = pd.DataFrame({"Latest risk": F["risk"].clip(lower=-30), "Chance (%)": pr * 100, "Tier": tier,
+                           "Messages": F["n_messages"], "Event": F.index.astype(str)})
+        sc = px.scatter(mx, x="Latest risk", y="Chance (%)", color="Tier", size="Messages", hover_name="Event",
+                        color_discrete_map=TC, title="Risk map: latest warning vs model chance", size_max=16, opacity=.8)
+        sc.add_vline(x=HIGH, line_dash="dot", line_color=AMBER, annotation_text="ESA high-risk line")
+        sc.add_hline(y=thr_u * 100, line_dash="dash", line_color=AMBER)
+        r2 = st.columns([1.6, 1])
+        r2[0].plotly_chart(sty(sc, 400), width="stretch")
+        gl = glob.sort_values().tail(8)
+        gf = px.bar(gl, orientation="h", title="What drives scores in this file", color_discrete_sequence=[ACCENT],
+                    labels={"value": "Average influence", "index": ""})
+        r2[1].plotly_chart(sty(gf.update_layout(showlegend=False), 400), width="stretch")
+        tops = list(out.index[:6])
+        sm = make_subplots(rows=2, cols=3, subplot_titles=[f"Event {i} · {pr[i]:.0%}" for i in tops], vertical_spacing=.22)
+        for n, i in enumerate(tops):
+            h = raw[raw.event_id == i].sort_values("time_to_tca", ascending=False)
+            sm.add_trace(go.Scatter(x=h.time_to_tca, y=h.risk, mode="lines+markers", showlegend=False,
+                                    line=dict(color=TC[tier[i]], width=3)), row=n // 3 + 1, col=n % 3 + 1)
+            sm.add_hline(y=HIGH, line_dash="dot", line_color=AMBER, row=n // 3 + 1, col=n % 3 + 1)
+        sm.update_xaxes(autorange="reversed")
+        sm.update_layout(title="Top 6 events at a glance (risk vs days before closest approach)")
+        st.plotly_chart(sty(sm, 480), width="stretch")
+
+    with tEv:
+        st.dataframe(out, width="stretch", height=430, column_config={"Chance of high risk": st.column_config.ProgressColumn(
             format="%.1f%%", min_value=0, max_value=100)})
         d1, d2, _ = st.columns([1, 1, 3])
         d1.download_button("⬇️ All results", out.to_csv(), "scored_events.csv", type="primary", width="stretch")
         d2.download_button("⬇️ Alerts only", out[out.Status != "OK"].to_csv(), "alerts.csv", width="stretch")
         if known.any():
-            st.subheader("Check against the real outcomes in this file")
-            hi = act[known] >= HIGH
-            al = alert[known]
+            st.subheader("Checked against the real outcomes in this file")
+            hi, al = act[known] >= HIGH, alert[known]
             v = st.columns(3)
             v[0].markdown(card("Caught", f"{int((al & hi).sum())}", f"of {int(hi.sum())} high-risk events"), unsafe_allow_html=True)
             v[1].markdown(card("False alarms", f"{int((al & ~hi).sum())}"), unsafe_allow_html=True)
             v[2].markdown(card("Missed", f"{int((~al & hi).sum())}"), unsafe_allow_html=True)
-            st.caption("This file contains finished events, so the model can be checked. If the file is part of ESA's "
-                       "training data, the model has already seen it and results will look better than in real use.")
-        g1, g2 = st.columns(2)
-        hf = px.histogram(pr * 100, nbins=20, log_y=True, title="Spread of scores", color_discrete_sequence=[ACCENT],
-                          labels={"value": "Chance of high risk (%)"})
-        hf.add_vline(x=thr_u * 100, line_dash="dash", line_color=AMBER)
-        g1.plotly_chart(hf.update_layout(showlegend=False, height=330), width="stretch")
-        t10 = (pr * 100).sort_values(ascending=False).head(10)
-        bf = px.bar(x=t10.index.astype(str), y=t10.values, title="Top 10 events",
-                    color=np.where(t10.values >= thr_u * 100, "Alert", "OK"),
-                    color_discrete_map={"Alert": RED, "OK": ACCENT}, labels={"x": "Event", "y": "Chance (%)", "color": ""})
-        g2.plotly_chart(bf.update_layout(height=330), width="stretch")
-        st.subheader("Open one event")
+            st.caption("If this file is part of ESA's training data, the model has already seen it and results will "
+                       "look better than in real use.")
+
+    with tDive:
         ev = st.selectbox("Event", list(out.index), format_func=lambda i: f"Event {i}  ·  {pr[i]:.0%}")
         st.markdown(verdict(bool(alert[ev]), float(pr[ev])), unsafe_allow_html=True)
         h = raw[raw.event_id == ev].sort_values("time_to_tca", ascending=False)
@@ -314,10 +364,23 @@ elif page == PAGES[2]:
         tf.add_hline(y=HIGH, line_dash="dash", line_color=AMBER, annotation_text="High-risk line")
         tf.update_xaxes(autorange="reversed", title="Days before closest approach")
         tf.update_yaxes(title="Risk (log10)")
-        tf.update_layout(height=340, margin=dict(l=10, r=10, t=40, b=10), title="Warnings for this event")
+        tf.update_layout(title="Warnings for this event")
         t1, t2 = st.columns(2)
-        t1.plotly_chart(tf, width="stretch")
-        t2.plotly_chart(drivers(model, F.loc[[ev]].reindex(columns=COLS)), width="stretch")
+        t1.plotly_chart(sty(tf), width="stretch")
+        t2.plotly_chart(sty(drivers(model, F.loc[[ev]].reindex(columns=COLS)), 340), width="stretch")
+
+    with tQ:
+        q = st.columns(4)
+        q[0].markdown(card("Events in file", f"{raw.event_id.nunique():,}"), unsafe_allow_html=True)
+        q[1].markdown(card("Events scored", f"{len(pr):,}", "had messages 2+ days out"), unsafe_allow_html=True)
+        q[2].markdown(card("Messages used", f"{int((raw.time_to_tca >= 2).sum()):,}", f"{int((raw.time_to_tca < 2).sum()):,} too late"), unsafe_allow_html=True)
+        q[3].markdown(card("Model inputs found", f"{len(present)} / {len(COLS)}"), unsafe_allow_html=True)
+        lack = [c for c in D["importance"].sort_values(ascending=False).index if c not in present][:10]
+        st.write("")
+        if lack:
+            st.markdown("**Most important inputs missing from your file** (treated as unknown): " + ", ".join(f"`{c}`" for c in lack))
+        else:
+            st.success("Your file contains every input the model uses.")
 
 # ------------------------------------------------------------------ EXPLORE
 elif page == PAGES[3]:
