@@ -5,103 +5,111 @@ import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
+import plotly.io as pio
 import streamlit as st
+import streamlit.components.v1 as components
 import xgboost as xgb
 from plotly.subplots import make_subplots
 
-from train import build_features
+from train import avg_precision, build_features
 
 HIGH = -6.0
-ACCENT, RED, GREEN, AMBER = "#6366f1", "#ef4444", "#10b981", "#f59e0b"
+
+ACCENT, VIOLET, RED, GREEN, AMBER = "#38bdf8", "#a78bfa", "#fb7185", "#34d399", "#fbbf24"
+_grid = dict(gridcolor="rgba(255,255,255,.07)", zerolinecolor="rgba(255,255,255,.12)", linecolor="rgba(255,255,255,.15)")
+pio.templates["og"] = go.layout.Template(layout=dict(
+    font=dict(color="#cbd5e1", family="Inter, sans-serif"), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+    colorway=[ACCENT, VIOLET, RED, AMBER, GREEN], xaxis=_grid, yaxis=_grid,
+    hoverlabel=dict(bgcolor="#0b1222", font_color="#e2e8f0", bordercolor="rgba(255,255,255,.2)"),
+    legend=dict(bgcolor="rgba(0,0,0,0)"), title=dict(font=dict(color="#f1f5f9"))))
+pio.templates.default = "og"
+px.defaults.template = "og"
+_plotly_chart = st.plotly_chart
+st.plotly_chart = lambda *args, **kw: _plotly_chart(*args, **{"theme": None, **kw})
 st.set_page_config(page_title="OrbitGuard", page_icon="🛰️", layout="wide")
 
 st.markdown("""<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap');
 html,body,.stApp,.stMarkdown,p,label,h1,h2,h3,h4,button,input,textarea{font-family:'Inter',system-ui,sans-serif}
-.stApp{background:radial-gradient(1100px 480px at 8% -8%,rgba(99,102,241,.17),transparent),
- radial-gradient(900px 420px at 100% 0%,rgba(16,185,129,.10),transparent)}
+.stApp{background:#04070d;color:#e2e8f0}
+.stApp::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(1px 1px at 207px 338px,rgba(255,255,255,0.52),transparent),radial-gradient(1.4px 1px at 192px 303px,rgba(255,255,255,0.53),transparent),radial-gradient(1.4px 1px at 24px 49px,rgba(255,255,255,0.72),transparent),radial-gradient(1px 1px at 51px 287px,rgba(255,255,255,0.71),transparent),radial-gradient(1.4px 1px at 119px 327px,rgba(255,255,255,0.81),transparent),radial-gradient(1px 1.4px at 304px 208px,rgba(255,255,255,0.52),transparent),radial-gradient(1px 1px at 290px 73px,rgba(255,255,255,0.64),transparent),radial-gradient(1px 1.4px at 65px 297px,rgba(255,255,255,0.65),transparent),radial-gradient(1.4px 1px at 57px 302px,rgba(255,255,255,0.79),transparent),radial-gradient(1px 1px at 54px 285px,rgba(255,255,255,0.86),transparent),radial-gradient(1.4px 1px at 321px 110px,rgba(255,255,255,0.75),transparent),radial-gradient(1.4px 1px at 165px 243px,rgba(255,255,255,0.79),transparent),radial-gradient(1px 1px at 158px 132px,rgba(255,255,255,0.90),transparent),radial-gradient(1.4px 1px at 46px 299px,rgba(255,255,255,0.65),transparent),radial-gradient(1px 1px at 234px 152px,rgba(255,255,255,0.80),transparent),radial-gradient(1px 1px at 267px 219px,rgba(255,255,255,0.58),transparent),radial-gradient(1px 1px at 255px 220px,rgba(255,255,255,0.52),transparent),radial-gradient(1.4px 1px at 290px 298px,rgba(255,255,255,0.89),transparent),radial-gradient(1px 1px at 184px 309px,rgba(255,255,255,0.75),transparent),radial-gradient(1px 1px at 52px 143px,rgba(255,255,255,0.74),transparent),radial-gradient(1.4px 1px at 36px 163px,rgba(255,255,255,0.82),transparent),radial-gradient(1.4px 1px at 150px 202px,rgba(255,255,255,0.94),transparent),radial-gradient(1px 1px at 241px 186px,rgba(255,255,255,0.58),transparent),radial-gradient(1px 1px at 35px 116px,rgba(255,255,255,0.88),transparent),radial-gradient(1px 1.4px at 131px 208px,rgba(255,255,255,0.70),transparent),radial-gradient(1px 1px at 90px 234px,rgba(255,255,255,0.70),transparent),radial-gradient(1px 1px at 225px 286px,rgba(255,255,255,0.64),transparent),radial-gradient(1px 1px at 354px 199px,rgba(255,255,255,0.98),transparent);background-size:360px 360px;
+ animation:tw 5s ease-in-out infinite alternate}
+.stApp::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(1px 1px at 185px 159px,rgba(255,255,255,0.62),transparent),radial-gradient(1px 1px at 501px 191px,rgba(255,255,255,0.63),transparent),radial-gradient(1px 1px at 434px 552px,rgba(255,255,255,0.68),transparent),radial-gradient(1.4px 1px at 133px 532px,rgba(255,255,255,0.98),transparent),radial-gradient(1.4px 1.4px at 60px 472px,rgba(255,255,255,0.95),transparent),radial-gradient(1.4px 1.4px at 406px 412px,rgba(255,255,255,0.70),transparent),radial-gradient(1px 1px at 415px 68px,rgba(255,255,255,0.60),transparent),radial-gradient(1px 1px at 171px 117px,rgba(255,255,255,0.67),transparent),radial-gradient(1px 1px at 5px 159px,rgba(255,255,255,0.77),transparent),radial-gradient(1px 1.4px at 31px 77px,rgba(255,255,255,0.94),transparent),radial-gradient(1.4px 1px at 157px 263px,rgba(255,255,255,0.98),transparent),radial-gradient(1.4px 1px at 490px 130px,rgba(255,255,255,0.56),transparent),radial-gradient(1px 1px at 496px 500px,rgba(255,255,255,0.66),transparent),radial-gradient(1px 1px at 355px 276px,rgba(255,255,255,0.74),transparent),radial-gradient(1.4px 1px at 533px 28px,rgba(255,255,255,0.60),transparent),radial-gradient(1.4px 1px at 155px 32px,rgba(255,255,255,0.88),transparent),radial-gradient(1px 1.4px at 98px 272px,rgba(255,255,255,0.76),transparent),radial-gradient(1px 1px at 233px 550px,rgba(255,255,255,0.77),transparent),radial-gradient(1.4px 1px at 233px 204px,rgba(255,255,255,0.90),transparent),radial-gradient(1px 1.4px at 237px 209px,rgba(255,255,255,0.76),transparent),radial-gradient(1px 1.4px at 34px 33px,rgba(255,255,255,0.90),transparent),radial-gradient(1px 1px at 203px 357px,rgba(255,255,255,0.72),transparent),
+ radial-gradient(900px 500px at 12% -5%,rgba(56,189,248,.13),transparent),radial-gradient(800px 460px at 100% 10%,rgba(167,139,250,.13),transparent);
+ background-size:560px 560px,100% 100%,100% 100%;background-repeat:repeat,no-repeat,no-repeat;animation:tw 8s ease-in-out infinite alternate-reverse}
+@keyframes tw{from{opacity:.45}to{opacity:1}}
+[data-testid="stAppViewContainer"],[data-testid="stSidebar"]{position:relative;z-index:1}
 header[data-testid="stHeader"]{background:transparent}
 footer{visibility:hidden}
-.block-container{padding-top:1.3rem;max-width:1200px;animation:fade .4s ease}
+.block-container{padding-top:1.2rem;max-width:1220px;animation:fade .45s ease}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.35)}50%{box-shadow:0 0 0 12px rgba(239,68,68,0)}}
-/* hero */
-.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#0f172a,#312e81,#6366f1,#7c3aed);
- background-size:240% 240%;animation:flow 14s ease infinite;border-radius:24px;padding:40px 44px;margin-bottom:24px;
- box-shadow:0 20px 50px rgba(79,70,229,.28)}
-.hero:after{content:"";position:absolute;right:-70px;top:-70px;width:280px;height:280px;border-radius:50%;
- border:2px solid rgba(255,255,255,.18);box-shadow:0 0 0 38px rgba(255,255,255,.05),0 0 0 78px rgba(255,255,255,.04)}
-.hero .t{font-size:2.3rem;font-weight:800;color:#fff;line-height:1.15;letter-spacing:-.02em;position:relative}
-.hero .s{margin-top:12px;color:#c7d2fe;font-size:1.05rem;max-width:720px;position:relative}
-/* page header */
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(251,113,133,.4)}50%{box-shadow:0 0 0 12px rgba(251,113,133,0)}}
+iframe{border-radius:24px;border:1px solid rgba(255,255,255,.1)!important;box-shadow:0 24px 60px -20px rgba(0,0,0,.9),0 0 60px -30px #38bdf8}
+.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#07101f,#14285a,#2b2a7a,#4c2a8a);background-size:240% 240%;
+ animation:flow 14s ease infinite;border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:38px 42px;margin-bottom:24px}
+.hero:after{content:"";position:absolute;right:-70px;top:-70px;width:280px;height:280px;border-radius:50%;border:2px solid rgba(255,255,255,.16);
+ box-shadow:0 0 0 38px rgba(255,255,255,.05),0 0 0 78px rgba(255,255,255,.035)}
+.hero .t{font-size:2.2rem;font-weight:800;color:#fff;line-height:1.15;letter-spacing:-.02em;position:relative}
+.hero .s{margin-top:12px;color:#bfdbfe;font-size:1.05rem;max-width:720px;position:relative}
 .ph{display:flex;align-items:center;gap:14px;margin:4px 0 10px}
 .ph .pi{width:50px;height:50px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:25px;
- background:linear-gradient(135deg,#6366f1,#8b5cf6);box-shadow:0 8px 20px rgba(99,102,241,.35)}
-.ph .pt{font-size:1.75rem;font-weight:800;letter-spacing:-.02em}
-/* cards */
-.card{position:relative;border:1px solid rgba(127,127,127,.25);background:rgba(127,127,127,.07);backdrop-filter:blur(6px);
- border-radius:18px;padding:18px 20px;height:100%;border-top:3px solid var(--tone,#6366f1);transition:transform .18s,box-shadow .18s}
-.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(99,102,241,.2)}
-.card .ic{position:absolute;right:16px;top:14px;font-size:1.5rem;opacity:.9}
-.card .lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;opacity:.7;font-weight:600}
-.card .val{font-size:1.9rem;font-weight:800;margin-top:6px;letter-spacing:-.02em}
-.card .sub{font-size:.85rem;opacity:.7;margin-top:2px}
+ background:linear-gradient(135deg,#0ea5e9,#6366f1);box-shadow:0 8px 24px rgba(56,189,248,.35)}
+.ph .pt{font-size:1.75rem;font-weight:800;letter-spacing:-.02em;color:#fff}
+.card{position:relative;border:1px solid rgba(255,255,255,.1);background:rgba(8,13,24,.62);backdrop-filter:blur(14px);
+ border-radius:18px;padding:18px 20px;height:100%;border-top:3px solid var(--tone,#38bdf8);transition:transform .18s,box-shadow .18s;
+ box-shadow:0 14px 34px -18px #000}
+.card:hover{transform:translateY(-4px);box-shadow:0 16px 36px -14px rgba(56,189,248,.35)}
+.card .ic{position:absolute;right:16px;top:14px;font-size:1.5rem}
+.card .lbl{font:600 .68rem 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.12em;color:#94a3b8}
+.card .val{font-size:1.9rem;font-weight:800;margin-top:6px;letter-spacing:-.02em;color:#fff}
+.card .sub{font-size:.85rem;color:#94a3b8;margin-top:2px}
 .step .n{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:11px;
- background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:800;margin-bottom:10px}
-.verdict{border-radius:18px;padding:18px 22px;margin:6px 0 14px}
-.verdict.hi{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.55);animation:pulse 2.4s infinite}
-.verdict.lo{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.55)}
-.verdict .h{font-size:1.25rem;font-weight:800}
-.chip{display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(99,102,241,.14);
- border:1px solid rgba(99,102,241,.4);font-size:.84rem;margin:0 8px 10px 0;font-weight:500}
-.muted{opacity:.7;font-size:.88rem}
-/* buttons */
-.stButton>button,.stDownloadButton>button,[data-testid="stFormSubmitButton"]>button{border-radius:13px;padding:.55rem 1.1rem;
- font-weight:600;border:1px solid rgba(99,102,241,.5);transition:all .18s}
-.stButton>button:hover,.stDownloadButton>button:hover,[data-testid="stFormSubmitButton"]>button:hover{
- transform:translateY(-2px);border-color:#6366f1;box-shadow:0 8px 20px rgba(99,102,241,.25)}
-button[kind="primary"],button[kind="primaryFormSubmit"],[data-testid^="stBaseButton-primary"]{
- background:linear-gradient(135deg,#6366f1,#8b5cf6)!important;color:#fff!important;border:none!important;
- box-shadow:0 8px 20px rgba(99,102,241,.35)}
-/* tabs */
-button[data-baseweb="tab"]{font-weight:700;font-size:.98rem;border-radius:12px 12px 0 0;padding:10px 18px}
-[data-baseweb="tab-highlight"]{background:#6366f1;height:3px;border-radius:3px}
-[data-baseweb="tab-border"]{background:rgba(127,127,127,.2)}
-/* inputs */
-[data-baseweb="input"],[data-baseweb="select"]>div{border-radius:12px!important}
-[data-testid="stSlider"] [role="slider"]{background:#6366f1;border-color:#6366f1}
-[data-testid="stFileUploaderDropzone"]{border:2px dashed rgba(99,102,241,.55);border-radius:20px;padding:30px;
- background:rgba(99,102,241,.06);transition:all .2s}
-[data-testid="stFileUploaderDropzone"]:hover{background:rgba(99,102,241,.13);border-color:#6366f1}
-[data-testid="stPlotlyChart"],[data-testid="stDataFrame"]{border:1px solid rgba(127,127,127,.2);border-radius:18px;
- padding:6px;background:rgba(127,127,127,.04);overflow:hidden}
-[data-testid="stExpander"]{border-radius:14px}
-/* main radio = pills */
+ background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;font-weight:800;margin-bottom:10px}
+.verdict{border-radius:18px;padding:18px 22px;margin:6px 0 14px;backdrop-filter:blur(10px)}
+.verdict.hi{background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.55);animation:pulse 2.4s infinite}
+.verdict.lo{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.5)}
+.verdict .h{font-size:1.25rem;font-weight:800;color:#fff}
+.chip{display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.4);
+ font-size:.84rem;margin:0 8px 10px 0;font-weight:500;color:#bae6fd}
+.muted{color:#94a3b8;font-size:.88rem}
+.stButton>button,.stDownloadButton>button,[data-testid="stFormSubmitButton"]>button{border-radius:13px;padding:.55rem 1.1rem;font-weight:600;
+ border:1px solid rgba(56,189,248,.45);background:rgba(8,13,24,.6);color:#e2e8f0;transition:all .18s}
+.stButton>button:hover,.stDownloadButton>button:hover,[data-testid="stFormSubmitButton"]>button:hover{transform:translateY(-2px);
+ border-color:#38bdf8;box-shadow:0 8px 24px rgba(56,189,248,.28);color:#fff}
+button[kind="primary"],button[kind="primaryFormSubmit"],[data-testid^="stBaseButton-primary"]{background:linear-gradient(135deg,#0ea5e9,#6366f1)!important;
+ color:#fff!important;border:none!important;box-shadow:0 8px 24px rgba(56,189,248,.35)}
+button[data-baseweb="tab"]{font-weight:700;font-size:.98rem;border-radius:12px 12px 0 0;padding:10px 18px;color:#94a3b8}
+button[data-baseweb="tab"][aria-selected="true"]{color:#fff}
+[data-baseweb="tab-highlight"]{background:#38bdf8;height:3px;border-radius:3px;box-shadow:0 0 12px #38bdf8}
+[data-baseweb="tab-border"]{background:rgba(255,255,255,.1)}
+[data-baseweb="input"],[data-baseweb="select"]>div{border-radius:12px!important;background:rgba(8,13,24,.7)!important}
+[data-testid="stSlider"] [role="slider"]{background:#38bdf8;border-color:#38bdf8;box-shadow:0 0 12px #38bdf8}
+[data-testid="stFileUploaderDropzone"]{border:2px dashed rgba(56,189,248,.5);border-radius:20px;padding:30px;background:rgba(56,189,248,.05);transition:all .2s}
+[data-testid="stFileUploaderDropzone"]:hover{background:rgba(56,189,248,.12);border-color:#38bdf8}
+[data-testid="stPlotlyChart"],[data-testid="stDataFrame"]{border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:6px;
+ background:rgba(8,13,24,.55);backdrop-filter:blur(10px);overflow:hidden}
+[data-testid="stExpander"]{border-radius:14px;background:rgba(8,13,24,.5)}
 [data-testid="stMain"] div[role="radiogroup"]{gap:8px;flex-wrap:wrap}
-[data-testid="stMain"] div[role="radiogroup"] label{border:1px solid rgba(127,127,127,.3);border-radius:999px;padding:7px 16px;
- background:rgba(127,127,127,.07);transition:all .15s}
+[data-testid="stMain"] div[role="radiogroup"] label{border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:7px 16px;background:rgba(8,13,24,.6);transition:all .15s}
 [data-testid="stMain"] div[role="radiogroup"] label>div:first-child{display:none}
-[data-testid="stMain"] div[role="radiogroup"] label:hover{border-color:#6366f1}
-[data-testid="stMain"] div[role="radiogroup"] label:has(input:checked){background:linear-gradient(135deg,#6366f1,#8b5cf6);
- border-color:transparent}
+[data-testid="stMain"] div[role="radiogroup"] label:hover{border-color:#38bdf8}
+[data-testid="stMain"] div[role="radiogroup"] label:has(input:checked){background:linear-gradient(135deg,#0ea5e9,#6366f1);border-color:transparent}
 [data-testid="stMain"] div[role="radiogroup"] label:has(input:checked) *{color:#fff!important}
-/* sidebar */
-[data-testid="stSidebar"]{background:linear-gradient(185deg,#0b1020 0%,#1e1b4b 100%)}
+[data-testid="stSidebar"]{background:rgba(5,9,18,.88);backdrop-filter:blur(18px);border-right:1px solid rgba(255,255,255,.08)}
 [data-testid="stSidebar"] *{color:#e0e7ff}
-[data-testid="stSidebar"] hr{border-color:rgba(255,255,255,.12)}
+[data-testid="stSidebar"] hr{border-color:rgba(255,255,255,.1)}
 .brand{display:flex;align-items:center;gap:12px;margin:4px 0 4px}
 .brand .lg{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:23px;
- background:linear-gradient(135deg,#6366f1,#a78bfa);box-shadow:0 8px 22px rgba(99,102,241,.5)}
+ background:linear-gradient(135deg,#0ea5e9,#a78bfa);box-shadow:0 8px 24px rgba(56,189,248,.5)}
 .brand .nm{font-size:1.3rem;font-weight:800;color:#fff!important}
 [data-testid="stSidebar"] div[role="radiogroup"]{gap:4px}
 [data-testid="stSidebar"] div[role="radiogroup"] label{width:100%;padding:11px 14px;border-radius:13px;transition:all .15s;margin:0}
 [data-testid="stSidebar"] div[role="radiogroup"] label>div:first-child{display:none}
-[data-testid="stSidebar"] div[role="radiogroup"] label:hover{background:rgba(255,255,255,.09);transform:translateX(3px)}
-[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked){background:linear-gradient(135deg,#6366f1,#8b5cf6);
- box-shadow:0 8px 20px rgba(99,102,241,.45)}
+[data-testid="stSidebar"] div[role="radiogroup"] label:hover{background:rgba(255,255,255,.08);transform:translateX(3px)}
+[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked){background:linear-gradient(135deg,#0ea5e9,#6366f1);box-shadow:0 8px 22px rgba(56,189,248,.4)}
 [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) *{color:#fff!important;font-weight:700}
-.sb-card{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);border-radius:16px;padding:14px;font-size:.84rem}
+.sb-card{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);border-radius:16px;padding:14px;font-size:.84rem}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#34d399;margin-right:7px;box-shadow:0 0 10px #34d399}
 </style>""", unsafe_allow_html=True)
 
@@ -156,7 +164,140 @@ COLS = D.get("columns", list(X.columns))
 HAS_QUICK = all(k in D for k in ("compact", "feats", "thr_c", "defaults", "bounds"))
 B, XG = M["baseline"], M["xgboost"]
 
-PAGES = ["🏠 Home", "🔮 Assess an event", "📂 Score a file", "🔎 Explore events", "📊 Performance", "📘 Guide"]
+def make_example():
+    """Rebuild a small real-data example (25 events) from the events saved inside model.joblib."""
+    ids = list(y.index[y >= HIGH][:5]) + list(y.index[y < HIGH][:20])
+    ex = D["history"][D["history"].event_id.isin(ids)].reset_index(drop=True)
+    last = ex.sort_values("time_to_tca").groupby("event_id").head(1).index
+    extra = [c for c in X.columns if c not in ("event_id", "time_to_tca", "risk", "n_messages", "risk_change", "risk_max")]
+    vals = X.loc[ex.loc[last, "event_id"].values, extra].reset_index(drop=True)
+    for c in extra:
+        ex[c] = np.nan
+        ex.loc[last, c] = vals[c].values
+    return ex
+
+
+EXAMPLE = D["example"] if "example" in D else make_example()
+
+
+yb = (y >= HIGH).to_numpy()
+p_arr = P.to_numpy()
+PI_DATA = float(yb.mean())
+
+
+def wilson(k, n, z=1.96):
+    if n == 0:
+        return 0.0, 1.0
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return max(0.0, c - h), min(1.0, c + h)
+
+
+def logit(p):
+    p = np.clip(p, 1e-6, 1 - 1e-6)
+    return np.log(p / (1 - p))
+
+
+def platt_fit(p, t):
+    """Platt scaling: calibrated = sigmoid(a * logit(p) + b), fitted by Newton steps."""
+    x, a_, b_ = logit(p), 1.0, 0.0
+    for _ in range(60):
+        q = 1 / (1 + np.exp(-(a_ * x + b_)))
+        w = q * (1 - q) + 1e-9
+        g = np.array([((q - t) * x).sum(), (q - t).sum()])
+        H = np.array([[(w * x * x).sum(), (w * x).sum()], [(w * x).sum(), w.sum()]]) + 1e-6 * np.eye(2)
+        s_ = np.linalg.solve(H, g)
+        a_, b_ = a_ - s_[0], b_ - s_[1]
+        if np.abs(s_).max() < 1e-9:
+            break
+    return a_, b_
+
+
+CA, CB = platt_fit(p_arr, yb.astype(float))
+
+
+def calibrate(p, prior=None):
+    z = CA * logit(np.asarray(p, dtype=float)) + CB
+    if prior is not None:  # shift to the operator's own base rate
+        z = z + np.log(prior / (1 - prior)) - np.log(PI_DATA / (1 - PI_DATA))
+    return 1 / (1 + np.exp(-z))
+
+
+EDGES = np.unique(np.quantile(p_arr, np.linspace(0, 1, 9)))
+
+
+def similar(p):
+    """How often events with a similar score really were high-risk (ESA data, with a 95% range)."""
+    i = int(np.clip(np.searchsorted(EDGES, p, side="right") - 1, 0, max(len(EDGES) - 2, 0)))
+    m = (p_arr >= EDGES[i]) & (p_arr <= EDGES[min(i + 1, len(EDGES) - 1)])
+    k, n = int(yb[m].sum()), int(m.sum())
+    return (k, n) + wilson(k, n)
+
+
+def rates(flag, truth=None):
+    t = yb if truth is None else truth
+    tp, fn = int((flag & t).sum()), int((~flag & t).sum())
+    fp, tn = int((flag & ~t).sum()), int((~flag & ~t).sum())
+    return tp / max(tp + fn, 1), fp / max(fp + tn, 1)
+
+
+def f2_of(prec, rec):
+    return 5 * prec * rec / (4 * prec + rec) if prec + rec else 0.0
+
+
+def metr(t, flag, score):
+    tp, fp, fn = int((t & flag).sum()), int((~t & flag).sum()), int((t & ~flag).sum())
+    pr_, rc_ = tp / max(tp + fp, 1), tp / max(tp + fn, 1)
+    return np.array([pr_, rc_, f2_of(pr_, rc_), avg_precision(t, score)])
+
+
+def boot_metrics(t, flag, score, reps=300, seed=0):
+    rng = np.random.default_rng(seed)
+    n = len(t)
+    out = np.array([metr(t[i], flag[i], score[i]) for i in (rng.integers(0, n, n) for _ in range(reps))])
+    return metr(t, flag, score), np.percentile(out, 2.5, axis=0), np.percentile(out, 97.5, axis=0)
+
+
+@st.cache_data
+def boot_topk(n_events, fracs=(0.01, 0.02, 0.05, 0.10, 0.20), reps=200):
+    rng, res = np.random.default_rng(1), {}
+    for f in fracs:
+        v = []
+        for _ in range(reps):
+            i = rng.integers(0, len(p_arr), len(p_arr))
+            pp, yy = p_arr[i], yb[i]
+            k = max(1, int(f * len(pp)))
+            v.append(yy[np.argpartition(-pp, k - 1)[:k]].sum() / max(yy.sum(), 1))
+        k = max(1, int(f * len(p_arr)))
+        res[f] = (yb[np.argpartition(-p_arr, k - 1)[:k]].sum() / yb.sum(), *np.percentile(v, [2.5, 97.5]))
+    return res
+
+
+def read_any(up):
+    comp = "zip" if up.name.lower().endswith(".zip") else "infer"
+    try:
+        return pd.read_csv(up, compression=comp)
+    except Exception:
+        up.seek(0)
+        return pd.read_csv(up, sep=None, engine="python", compression=comp)
+
+
+def prep(raw):
+    """Features, scores and (when the file has finished events) the real final risk."""
+    F = build_features(raw)
+    if F.empty:
+        return None
+    pr = pd.Series(model.predict_proba(F.reindex(columns=COLS))[:, 1], index=F.index)
+    srt = raw.sort_values(["event_id", "time_to_tca"], ascending=[True, False])
+    fin = srt.groupby("event_id").tail(1).set_index("event_id")
+    fin = fin[(fin.time_to_tca < 1) & np.isfinite(fin["risk"])]
+    return F, pr, fin["risk"].reindex(F.index)
+
+
+PAGES = ["🏠 Home", "🔮 Assess an event", "📂 Score a file", "🔎 Explore events", "📊 Performance",
+         "🧪 Operator Lab", "📘 Guide"]
 st.session_state.setdefault("nav", PAGES[0])
 
 
@@ -174,6 +315,8 @@ with st.sidebar:
                 f'{meta["events"]:,} real close approaches<br>{meta["high"]} high-risk events<br>'
                 f'{meta["folds"]}-fold cross-validated<br><br><span class="muted">ESA Kelvins dataset.<br>'
                 f'Research prototype, not for operational decisions.</span></div>', unsafe_allow_html=True)
+    if st.get_option("theme.base") != "dark":
+        st.warning("For the full space look, add .streamlit/config.toml (see README).")
 
 
 def sty(f, h=340):
@@ -205,10 +348,17 @@ def drivers(mdl, row, title="What pushed the score"):
 
 # ------------------------------------------------------------------ HOME
 if page == PAGES[0]:
-    st.markdown('<div class="hero"><div class="t">Spot dangerous satellite close approaches early</div>'
-                '<div class="s">OrbitGuard estimates the chance that a debris encounter ends up high-risk, using only '
-                'warnings received 2+ days before the closest approach, so operators can focus on what matters.</div></div>',
-                unsafe_allow_html=True)
+    gp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "globe.html")
+    if os.path.exists(gp):
+        html = open(gp, encoding="utf-8").read()
+        for k_, v_ in {"__EVENTS__": f"{meta['events']:,}", "__HIGH__": str(meta["high"]), "__AP__": f"{XG['ap']:.2f}",
+                       "__BASEAP__": f"{B['ap']:.2f}", "__TOP__": str(P.idxmax()), "__CHANCE__": f"{P.max() * 100:.0f}"}.items():
+            html = html.replace(k_, v_)
+        (st.iframe(html, height=580) if hasattr(st, "iframe") else components.html(html, height=580))
+    else:
+        st.markdown('<div class="hero"><div class="t">Spot dangerous satellite close approaches early</div><div class="s">OrbitGuard '
+                    'estimates the chance that a debris encounter ends up high-risk.</div></div>', unsafe_allow_html=True)
+    st.write("")
     c = st.columns(4)
     c[0].markdown(card("Events analysed", f"{meta['events']:,}", "real close approaches"), unsafe_allow_html=True)
     c[1].markdown(card("High-risk events", f"{meta['high']}", "less than 1% of all events"), unsafe_allow_html=True)
@@ -293,8 +443,8 @@ elif page == PAGES[2]:
                 'conjunction messages (CSV or ZIP, ESA format) and the dashboard below builds itself: alerts, risk '
                 'tiers, charts and a deep dive on every event.</div></div>', unsafe_allow_html=True)
     c1, c2, c3 = st.columns([1, 1, 3])
-    if "example" in D:
-        c1.download_button("⬇️ Example file", D["example"].to_csv(index=False), "example_upload.csv", width="stretch")
+    if True:
+        c1.download_button("⬇️ Example file", EXAMPLE.to_csv(index=False), "example_upload.csv", width="stretch")
         c2.button("▶ Try the example", on_click=lambda: st.session_state.update(use_ex=True), width="stretch", type="primary")
     up = st.file_uploader("Upload CSV or ZIP", type=["csv", "zip"], label_visibility="collapsed")
     raw, src = None, None
@@ -308,8 +458,8 @@ elif page == PAGES[2]:
                 up.seek(0)
                 raw = pd.read_csv(up, sep=None, engine="python", compression=comp)
             st.session_state["use_ex"] = False
-        elif st.session_state.get("use_ex") and "example" in D:
-            raw, src = D["example"].copy(), "built-in example"
+        elif st.session_state.get("use_ex"):
+            raw, src = EXAMPLE.copy(), "built-in example"
     except Exception as ex:
         st.error(f"Could not read this file: {ex}")
     if raw is None:
@@ -360,6 +510,7 @@ elif page == PAGES[2]:
     st.write("")
     out = pd.DataFrame({"Chance of high risk": (pr * 100).round(1), "Tier": tier, "Status": np.where(alert, "🚨 Alert", "OK"),
                         "Latest risk": F["risk"].round(2), "Messages": F["n_messages"].astype(int)})
+    out["Calibrated (ESA basis)"] = (calibrate(pr.to_numpy()) * 100).round(1)
     known = act.notna()
     if known.any():
         hi = act >= HIGH
@@ -428,6 +579,12 @@ elif page == PAGES[2]:
     with tDive:
         ev = st.selectbox("Event", list(out.index), format_func=lambda i: f"Event {i}  ·  {pr[i]:.0%}")
         st.markdown(verdict(bool(alert[ev]), float(pr[ev])), unsafe_allow_html=True)
+        k_, n_, lo_, hi_ = similar(float(pr[ev]))
+        if n_:
+            st.caption(f"Evidence: among {n_} ESA events with a similar score, {k_} ({k_ / n_:.0%}) really were high-risk "
+                       f"(95% range {lo_:.0%} to {hi_:.0%}).")
+        if cov < 0.6 or F.loc[ev, "n_messages"] < 3:
+            st.warning("Low confidence: this file has few of the model's inputs or this event has few warnings.")
         h = raw[raw.event_id == ev].sort_values("time_to_tca", ascending=False)
         used, unused = h[h.time_to_tca >= 2], h[h.time_to_tca < 2]
         tf = go.Figure(go.Scatter(x=used.time_to_tca, y=used.risk, mode="lines+markers", name="Used by the model",
@@ -517,7 +674,7 @@ elif page == PAGES[4]:
     cmx = pd.DataFrame([[XG["tn"], XG["fp"]], [XG["fn"], XG["tp"]]], index=["Actually low", "Actually high"],
                        columns=["Predicted low", "Predicted high"])
     a.plotly_chart(px.imshow(cmx, text_auto=True, title="Confusion matrix (full model)",
-                             color_continuous_scale="Purples").update_layout(height=340), width="stretch")
+                             color_continuous_scale="Blues").update_layout(height=340), width="stretch")
     sc = pd.DataFrame({"Chance": P, "Actual": (y >= HIGH).map({True: "High", False: "Low"})})
     hf = px.histogram(sc, x="Chance", color="Actual", nbins=30, barmode="overlay", opacity=.75, log_y=True,
                       color_discrete_map={"High": RED, "Low": ACCENT}, title="Scores by real outcome")
@@ -529,6 +686,168 @@ elif page == PAGES[4]:
                     width="stretch")
     with st.expander("Results per fold (shows how stable the score is)"):
         st.dataframe(D["per_fold"].round(3), width="stretch", hide_index=True)
+
+# ------------------------------------------------------------------ LAB
+elif page == PAGES[5]:
+    head("🧪", "Operator Lab")
+    st.caption("Judge the model on your own terms: set your costs, see honest probabilities, and test it on your own data.")
+    tPl, tCal, tVal, tRep = st.tabs(["💰 Cost planner", "🎯 Calibration", "✅ Validate on your data", "⏪ Replay"])
+
+    with tPl:
+        st.info("The ESA data over-represents dangerous events, so results here describe that data. Set the share below "
+                "to match your own operations; the planner then re-weights the results for you.")
+        c1, c2 = st.columns(2)
+        ratio = c1.number_input("A missed high-risk event costs this many times more than one manoeuvre", 1.0, 5000.0, 20.0, 1.0)
+        prior = c2.slider("Share of high-risk events in your operations", 0.1, 5.0, round(PI_DATA * 100, 1), 0.1, format="%.1f%%") / 100
+        p_op = calibrate(p_arr, prior)
+        flag = p_op >= 1 / ratio
+        rec, fpr = rates(flag)
+        brec, bfpr = rates((base >= HIGH).to_numpy())
+
+        def cost(r, f_):
+            return 1000 * (prior * (r * 1 + (1 - r) * ratio) + (1 - prior) * f_ * 1)
+
+        alerts = 1000 * (prior * rec + (1 - prior) * fpr)
+        catches = 1000 * prior * rec
+        k = st.columns(4)
+        k[0].markdown(card("Alerts per 1,000", f"{alerts:.0f}", "events to review"), unsafe_allow_html=True)
+        k[1].markdown(card("Caught", f"{rec:.0%}", "of high-risk events"), unsafe_allow_html=True)
+        k[2].markdown(card("False alarms per catch", f"{(alerts - catches) / max(catches, 1e-9):.1f}"), unsafe_allow_html=True)
+        k[3].markdown(card("Cost vs doing nothing", f"{cost(rec, fpr) / cost(0, 0) - 1:+.0%}", "negative = cheaper"), unsafe_allow_html=True)
+        st.write("")
+        strat = pd.DataFrame({"Strategy": ["Alert on nothing", "Alert on everything", "Baseline rule (latest risk)", "OrbitGuard"],
+                              "Caught": [0, 1, brec, rec], "False-alarm rate": [0, 1, bfpr, fpr]})
+        strat["Cost per 1,000 events"] = [cost(r_, f_) for r_, f_ in zip(strat["Caught"], strat["False-alarm rate"])]
+        g1, g2 = st.columns(2)
+        bf = px.bar(strat, x="Strategy", y="Cost per 1,000 events", color="Strategy", title="Expected cost (in manoeuvres)",
+                    color_discrete_sequence=["#64748b", "#64748b", AMBER, ACCENT])
+        g1.plotly_chart(sty(bf.update_layout(showlegend=False)), width="stretch")
+        order = np.argsort(-p_arr)
+        gx = np.arange(1, len(order) + 1) / len(order)
+        gy = np.cumsum(yb[order]) / yb.sum()
+        gf = go.Figure(go.Scatter(x=gx * 100, y=gy * 100, fill="tozeroy", name="OrbitGuard", line=dict(color=ACCENT, width=3),
+                                  fillcolor="rgba(56,189,248,.15)"))
+        gf.add_trace(go.Scatter(x=[0, 100], y=[0, 100], name="Random", line=dict(color="#64748b", dash="dash")))
+        gf.add_trace(go.Scatter(x=[(base >= HIGH).mean() * 100], y=[brec * 100], mode="markers", name="Baseline rule",
+                                marker=dict(size=13, color=AMBER)))
+        gf.update_layout(title="Review the top events first", xaxis_title="% of events reviewed", yaxis_title="% of high-risk events caught")
+        g2.plotly_chart(sty(gf), width="stretch")
+        st.subheader("If you only review the top of the list")
+        bt = boot_topk(len(p_arr))
+        st.dataframe(pd.DataFrame([{"Review the top": f"{f:.0%}", "High-risk events caught": f"{v[0]:.0%}",
+                                    "95% range": f"{v[1]:.0%} to {v[2]:.0%}"} for f, v in bt.items()]), width="stretch", hide_index=True)
+        st.caption("Ranges come from resampling the events, so they show how uncertain the result is with so few high-risk cases.")
+
+    with tCal:
+        st.write("A score of 30% should mean that about 30 in 100 such events are really high-risk. The raw model score does not "
+                 "mean that, because the model is trained to over-weight dangerous events. Calibration fixes this.")
+        bins = np.unique(np.quantile(p_arr, np.linspace(0, 1, 9)))
+        rows = []
+        for i in range(len(bins) - 1):
+            m = (p_arr >= bins[i]) & ((p_arr < bins[i + 1]) if i < len(bins) - 2 else (p_arr <= bins[i + 1]))
+            if m.sum():
+                k_, n_ = int(yb[m].sum()), int(m.sum())
+                lo, hi = wilson(k_, n_)
+                rows.append(dict(raw=p_arr[m].mean(), cal=calibrate(p_arr[m]).mean(), obs=k_ / n_, lo=lo, hi=hi, n=n_, k=k_))
+        R = pd.DataFrame(rows)
+        rf = go.Figure(go.Scatter(x=[0, 1], y=[0, 1], name="Perfect", line=dict(color="#64748b", dash="dash")))
+        rf.add_trace(go.Scatter(x=R.raw, y=R.obs, mode="markers+lines", name="Raw model score", marker=dict(size=10, color=RED),
+                                error_y=dict(type="data", symmetric=False, array=R.hi - R.obs, arrayminus=R.obs - R.lo)))
+        rf.add_trace(go.Scatter(x=R.cal, y=R.obs, mode="markers+lines", name="After calibration", marker=dict(size=10, color=GREEN)))
+        rf.update_layout(title="Reliability: what the score says vs what really happened", xaxis_title="Predicted chance",
+                         yaxis_title="Share that really were high-risk")
+        st.plotly_chart(sty(rf, 400), width="stretch")
+        brier_raw, brier_cal = np.mean((p_arr - yb) ** 2), np.mean((calibrate(p_arr) - yb) ** 2)
+        c = st.columns(3)
+        c[0].markdown(card("Brier score, raw", f"{brier_raw:.4f}", "lower is better"), unsafe_allow_html=True)
+        c[1].markdown(card("Brier score, calibrated", f"{brier_cal:.4f}", "lower is better"), unsafe_allow_html=True)
+        c[2].markdown(card("Events per bin", f"{int(R.n.min())} to {int(R.n.max())}"), unsafe_allow_html=True)
+        R["95% range"] = [f"{a_:.1%} to {b_:.1%}" for a_, b_ in zip(R.lo, R.hi)]
+        st.dataframe(R[["raw", "cal", "obs", "k", "n", "95% range"]].rename(columns={"raw": "Raw score", "cal": "Calibrated",
+                     "obs": "Observed rate", "k": "High-risk", "n": "Events"}).round(4), width="stretch", hide_index=True)
+        st.caption("Fitted on cross-validated predictions with only a few dozen high-risk events, so treat it as a first estimate.")
+
+    with tVal:
+        st.write("Upload your own past conjunction messages (with their final outcome). The model is scored on **your** data "
+                 "and every number comes with a range.")
+        u1, u2, _ = st.columns([1, 1, 3])
+        u2.button("▶ Try the example", key="lab_ex_btn", on_click=lambda: st.session_state.update(lab_ex=True), width="stretch")
+        upl = st.file_uploader("Upload CSV or ZIP", type=["csv", "zip"], key="lab_up", label_visibility="collapsed")
+        lraw, lsrc = None, None
+        try:
+            if upl is not None:
+                lraw, lsrc = read_any(upl), upl.name
+            elif st.session_state.get("lab_ex"):
+                lraw, lsrc = EXAMPLE.copy(), "built-in example"
+        except Exception as ex:
+            st.error(f"Could not read this file: {ex}")
+        if lraw is not None and {"event_id", "time_to_tca", "risk"} - set(lraw.columns):
+            st.error("The file needs the columns event_id, time_to_tca and risk.")
+            lraw = None
+        L = prep(lraw) if lraw is not None else None
+        if L is None:
+            st.info("Upload a file to see how the model performs on your data.")
+        else:
+            LF, Lpr, Lact = L
+            kn = Lact.notna()
+            if kn.sum() == 0:
+                st.warning("This file has no finished events (a last message within 1 day of closest approach), so there is "
+                           "nothing to compare against. Use the Replay tab to explore it instead.")
+            else:
+                tt = (Lact[kn] >= HIGH).to_numpy()
+                thr_l = st.slider("Alert when the chance is above", 1, 95, int(round(THR * 100)), format="%d%%") / 100
+                sc, fl = Lpr[kn].to_numpy(), Lpr[kn].to_numpy() >= thr_l
+                st.markdown(f'<span class="chip">📄 {lsrc}</span><span class="chip">{int(kn.sum())} finished events</span>'
+                            f'<span class="chip">{int(tt.sum())} high-risk</span>', unsafe_allow_html=True)
+                if tt.sum() < 20:
+                    st.warning(f"Only {int(tt.sum())} high-risk events: the ranges below are very wide. Do not draw firm conclusions.")
+                pm, plo, phi = boot_metrics(tt, fl, sc)
+                bm, blo, bhi = boot_metrics(tt, (LF.loc[kn.index[kn], "risk"] >= HIGH).to_numpy(), LF.loc[kn.index[kn], "risk"].to_numpy())
+                names = ["Precision", "Recall", "F2", "Avg precision"]
+                k = st.columns(4)
+                for i, n_ in enumerate(names):
+                    k[i].markdown(card(n_, f"{pm[i]:.2f}", f"95% range {plo[i]:.2f} to {phi[i]:.2f}"), unsafe_allow_html=True)
+                st.dataframe(pd.DataFrame({"Metric": names, "OrbitGuard": [f"{pm[i]:.2f} ({plo[i]:.2f} to {phi[i]:.2f})" for i in range(4)],
+                                           "Baseline rule": [f"{bm[i]:.2f} ({blo[i]:.2f} to {bhi[i]:.2f})" for i in range(4)]}),
+                             width="stretch", hide_index=True)
+                best_t, best_f = max(((t_, metr(tt, sc >= t_, sc)[2]) for t_ in np.linspace(0.02, 0.95, 48)), key=lambda z: z[1])
+                st.caption(f"On this file the best F2 would be at about {best_t:.0%}. Picking a threshold on the same data it is "
+                           "tested on looks better than it will be in real use, so confirm it on newer data.")
+                if "example" in str(lsrc):
+                    st.caption("The built-in example comes from the ESA data the model was trained on, so it looks better than real use.")
+
+    with tRep:
+        st.write("See how the score would have changed as the closest approach got nearer, using only the warnings available "
+                 "at each moment. This is indicative: the model was trained on data from 2+ days before the approach.")
+        src_raw = st.session_state.get("sc_raw") if st.session_state.get("sc_raw") is not None else EXAMPLE
+        rF = build_features(src_raw)
+        if rF.empty:
+            st.info("No events to replay.")
+        else:
+            rid = st.selectbox("Event", list(rF.index[:500]), key="rp_ev")
+            ev_raw = src_raw[src_raw.event_id == rid]
+            pts = []
+            for d_ in [9, 8, 7, 6, 5, 4, 3, 2]:
+                sub = ev_raw[ev_raw.time_to_tca >= d_]
+                if len(sub):
+                    ff = build_features(sub)
+                    if not ff.empty:
+                        pts.append((d_, float(model.predict_proba(ff.reindex(columns=COLS))[0, 1])))
+            if len(pts) < 2:
+                st.info("This event has too few warnings to replay.")
+            else:
+                pdf = pd.DataFrame(pts, columns=["Days before closest approach", "Chance"])
+                rpf = go.Figure(go.Scatter(x=pdf.iloc[:, 0], y=pdf.Chance * 100, mode="lines+markers", line=dict(color=ACCENT, width=3)))
+                rpf.add_hline(y=THR * 100, line_dash="dash", line_color=AMBER, annotation_text="Alert threshold")
+                rpf.update_xaxes(autorange="reversed", title="Days before closest approach (what you knew then)")
+                rpf.update_yaxes(title="Chance of high risk (%)")
+                rpf.update_layout(title=f"Event {rid}: how the score evolved")
+                st.plotly_chart(sty(rpf, 380), width="stretch")
+                first = pdf[pdf.Chance >= THR]
+                if len(first):
+                    st.success(f"The alert would first have fired {int(first.iloc[0, 0])} days before the closest approach.")
+                else:
+                    st.info("This event never crossed the alert threshold.")
 
 # ------------------------------------------------------------------ GUIDE
 else:
