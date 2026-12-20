@@ -1,3 +1,4 @@
+import json
 import os
 
 import joblib
@@ -28,25 +29,30 @@ _plotly_chart = st.plotly_chart
 st.plotly_chart = lambda *args, **kw: _plotly_chart(*args, **{"theme": None, **kw})
 
 @st.cache_resource
-def hero_uri():
-    """Optional photo: put hero.jpg (or .png/.webp) next to app.py. Returns a small data URI or None."""
+def hero_uris():
+    """Optional photos: hero.jpg, hero1.jpg, hero2.jpg ... (or a photos/ folder) next to app.py. Returns small data URIs."""
     import base64
+    import glob
     import io
 
     from PIL import Image
     d = os.path.dirname(os.path.abspath(__file__))
-    for n in ("hero.jpg", "hero.jpeg", "hero.png", "hero.webp"):
-        p = os.path.join(d, n)
-        if os.path.exists(p):
+    files = sorted(f for ext in ("jpg", "jpeg", "png", "webp") for pat in (f"hero*.{ext}", f"photos/*.{ext}")
+                   for f in glob.glob(os.path.join(d, pat)))
+    out = []
+    for p in files[:8]:
+        try:
             im = Image.open(p).convert("RGB")
-            im.thumbnail((1500, 1500))
+            im.thumbnail((1400, 1400))
             b = io.BytesIO()
-            im.save(b, "JPEG", quality=78, optimize=True)
-            return "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()
-    return None
+            im.save(b, "JPEG", quality=72, optimize=True)
+            out.append("data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode())
+        except Exception:
+            pass
+    return out
 
 
-HERO = hero_uri()
+HERO = hero_uris()
 
 st.set_page_config(page_title="OrbitGuard", page_icon="🛰️", layout="wide")
 
@@ -127,8 +133,7 @@ button[data-baseweb="tab"][aria-selected="true"]{color:#fff}
 .sb-card{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);border-radius:16px;padding:14px;font-size:.84rem}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#34d399;margin-right:7px;box-shadow:0 0 10px #34d399}
 </style>""", unsafe_allow_html=True)
-if HERO:
-    st.markdown('<style>.bimg{background-image:url("' + HERO + '")!important}</style>', unsafe_allow_html=True)
+
 
 
 ICONS = [("Events", "🛰️"), ("High-risk", "⚠️"), ("Ranking", "📈"), ("precision", "🎯"), ("Precision", "🎯"),
@@ -330,6 +335,10 @@ with st.sidebar:
                 '<div class="muted">Collision risk assistant</div></div></div>', unsafe_allow_html=True)
     st.write("")
     page = st.radio("Menu", PAGES, key="nav", label_visibility="collapsed")
+
+if HERO:  # each page gets its own photo in the banner
+    st.markdown('<style>.bimg{background-image:url("' + HERO[PAGES.index(page) % len(HERO)] + '")!important}</style>',
+                unsafe_allow_html=True)
     st.write("")
     st.markdown(f'<div class="sb-card"><span class="dot"></span><b>Model ready</b><br><br>'
                 f'{meta["events"]:,} real close approaches<br>{meta["high"]} high-risk events<br>'
@@ -379,10 +388,13 @@ if page == PAGES[0]:
                 "__BASEAP__": f"{B['ap']:.2f}", "__TOP__": str(P.idxmax()), "__CHANCE__": f"{P.max() * 100:.0f}", **(extra or {})}
         for k_, v_ in vals.items():
             html = html.replace(k_, v_)
-        (st.iframe(html, height=height) if hasattr(st, "iframe") else components.html(html, height=height))
+        if hasattr(st, "iframe"):
+            st.iframe(html, height=height)
+        else:
+            components.html(html, height=height)
         return True
 
-    if not show_html("scene.html", 470, {"__IMG__": HERO or "", "__HAS__": "1" if HERO else "0"}):
+    if not show_html("scene.html", 470, {"__IMGS__": json.dumps(HERO), "__HAS__": "1" if HERO else "0"}):
         st.markdown('<div class="hero"><div class="t">Spot dangerous satellite close approaches early</div><div class="s">OrbitGuard '
                     'estimates the chance that a debris encounter ends up high-risk.</div></div>', unsafe_allow_html=True)
     st.markdown('<div class="sec">Live orbit view</div>', unsafe_allow_html=True)
@@ -907,3 +919,4 @@ with {meta['folds']}-fold cross-validation.
 Only {meta['high']} high-risk events exist, so scores are noisy. Quick mode uses 8 inputs and is less accurate than scoring
 a file. This is a research prototype and must not drive real manoeuvre decisions.
 """)
+    st.caption("Photos: Hubble Space Telescope and International Space Station (NASA) and a satellite illustration. Check each image's licence and credit before publishing.")

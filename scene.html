@@ -2,8 +2,11 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#050d22;font-family:Inter,system-ui,sans-serif;color:#e2e8f0}
 #wrap{position:absolute;inset:0;transform:translate(var(--px,0px),var(--py,0px));transition:transform .25s ease-out}
-#bg{position:absolute;inset:-7%;background-size:cover;background-position:center;animation:kb 38s ease-in-out infinite alternate}
-@keyframes kb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.16) translate(-2.4%,-1.8%)}}
+#bg{position:absolute;inset:-7%}
+#bg .sl{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 2.4s ease;animation:kb 24s ease-in-out infinite alternate}
+#bg .sl.on{opacity:1}#bg .sl.r{animation-name:kb2}
+@keyframes kb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.18) translate(-2.6%,-1.8%)}}
+@keyframes kb2{from{transform:scale(1.18) translate(2.4%,1.6%)}to{transform:scale(1) translate(0,0)}}
 canvas{position:absolute;inset:0;width:100%;height:100%}
 .scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,8,22,.82) 0%,rgba(3,8,22,.45) 45%,rgba(3,8,22,0) 75%),linear-gradient(0deg,rgba(3,8,22,.55),transparent 35%)}
 .g{position:absolute;background:rgba(8,18,44,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16);border-radius:20px;box-shadow:0 20px 50px -22px #000}
@@ -20,7 +23,7 @@ p{margin:0;color:#cbd5e1;font-size:.92rem;line-height:1.5}
 .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.14);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#fb7185)}
 @media(max-width:700px){.t{width:calc(100% - 52px)}.a,.s{display:none}}
 </style></head><body>
-<div id="wrap"><div id="bg" data-has="__HAS__" style="background-image:url('__IMG__')"></div><canvas id="c"></canvas></div>
+<div id="wrap"><div id="bg" data-has="__HAS__"></div><canvas id="c"></canvas></div>
 <div class="scrim"></div>
 <div class="g t"><div class="tag"><span class="dot"></span>REAL SATELLITE DATA · ESA</div>
 <h1>Spot dangerous satellite close approaches early</h1>
@@ -29,6 +32,7 @@ p{margin:0;color:#cbd5e1;font-size:.92rem;line-height:1.5}
 <div class="g a"><div class="k">HIGHEST-RISK EVENT IN DATA</div><div class="n">Event __TOP__</div><div class="c">__CHANCE__%</div>
 <p style="font-size:.78rem">estimated chance of a high-risk outcome</p><div class="bar"><i style="width:__CHANCE__%"></i></div></div>
 <script>
+const IMGS=__IMGS__;(function(){const bg=document.getElementById('bg');if(!IMGS.length)return;const L=IMGS.map((u,i)=>{const d=document.createElement('div');d.className='sl'+(i%2?' r':'');d.style.backgroundImage='url('+u+')';bg.appendChild(d);return d});let k=0;L[0].classList.add('on');if(L.length>1)setInterval(()=>{L[k].classList.remove('on');k=(k+1)%L.length;L[k].classList.add('on')},8000)})();
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),HAS=document.getElementById('bg').dataset.has==='1',TAU=Math.PI*2;let W,H,dpr,seed=7;
 function rnd(){seed=(seed*16807)%2147483647;return(seed-1)/2147483646}
 function rs(){dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
