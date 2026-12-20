@@ -20,12 +20,6 @@ p{margin:0;color:#cbd5e1;font-size:.92rem;line-height:1.5}
 @media(max-width:700px){.t{width:calc(100% - 48px)}.a,.s{display:none}}
 </style></head><body>
 <canvas id="c"></canvas>
-<div class="g t"><div class="tag"><span class="dot"></span>REAL SATELLITES · ESA DATA</div>
-<h1>Spot dangerous satellite close approaches early</h1>
-<p>OrbitGuard estimates the chance that a debris encounter ends up high-risk, using only warnings from 2+ days before closest approach.</p>
-<div class="s"><div><b>__EVENTS__</b><span>Events</span></div><div><b>__HIGH__</b><span>High-risk</span></div><div><b>__AP__</b><span>Ranking (base __BASEAP__)</span></div></div></div>
-<div class="g a"><div class="k">HIGHEST-RISK EVENT IN DATA</div><div class="n">Event __TOP__</div><div class="c">__CHANCE__%</div>
-<p style="font-size:.78rem">estimated chance of a high-risk outcome</p><div class="bar"><i style="width:__CHANCE__%"></i></div></div>
 <div class="h"><b style="background:#7dd3fc"></b>Satellites <b style="background:#fda4af;margin-left:10px"></b>Debris <b style="background:#fde047;margin-left:10px"></b>Space stations<br><span id="src">Loading live satellites...</span><br>Drag to rotate</div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),TAU=Math.PI*2,W94=TAU/94;let W,H,dpr;
