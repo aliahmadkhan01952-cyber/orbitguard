@@ -132,14 +132,13 @@ button[data-baseweb="tab"][aria-selected="true"]{color:#fff}
 [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) *{color:#fff!important;font-weight:700}
 .sb-card{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);border-radius:16px;padding:14px;font-size:.84rem}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#34d399;margin-right:7px;box-shadow:0 0 10px #34d399}
-.hh{display:flex;gap:26px;align-items:center;padding:34px 36px;border-radius:26px;background:rgba(5,12,32,.42);backdrop-filter:blur(7px);
- border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 70px -30px #000;margin-bottom:8px}
+.hh{display:flex;gap:26px;align-items:center;min-height:72vh;padding:10px 6px;margin-bottom:8px}
 .hh .hl{flex:1.3;min-width:0}.hh .hr{flex:.9;display:flex;flex-direction:column;align-items:center;gap:14px}
 .hh .tag{display:inline-flex;align-items:center;gap:8px;font:600 10px 'JetBrains Mono',monospace;letter-spacing:.16em;color:#7dd3fc}
-.hh .ht{margin:12px 0 10px;font-size:clamp(1.8rem,3.6vw,2.9rem);line-height:1.08;font-weight:800;letter-spacing:-.025em;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.6)}
-.hh .hs{color:#dbeafe;font-size:1.05rem;line-height:1.55;max-width:560px;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+.hh .ht{margin:12px 0 10px;font-size:clamp(1.8rem,3.6vw,2.9rem);line-height:1.08;font-weight:800;letter-spacing:-.025em;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.9),0 6px 30px rgba(0,0,0,.7)}
+.hh .hs{color:#dbeafe;font-size:1.05rem;line-height:1.55;max-width:560px;text-shadow:0 1px 4px rgba(0,0,0,.95),0 3px 16px rgba(0,0,0,.8)}
 .hh .hst{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
-.hh .hst div{min-width:120px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:11px 14px}
+.hh .hst div{min-width:120px;background:rgba(5,12,32,.28);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:11px 14px}
 .hh .hst b{display:block;font-size:1.45rem;color:#fff}.hh .hst span{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:#bae6fd}
 .hh .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 12px #34d399;animation:blink 1.6s infinite}
 @keyframes blink{50%{opacity:.3}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes ping{0%{transform:scale(.4);opacity:.95}100%{transform:scale(2.6);opacity:0}}
@@ -152,7 +151,7 @@ button[data-baseweb="tab"][aria-selected="true"]{color:#fff}
 .radar .o1 em{position:absolute;left:50%;top:0;font-style:normal;font-size:24px;margin:-14px 0 0 -12px;animation:spin 16s linear infinite reverse}
 .radar .cap{position:absolute;right:9%;top:21%;width:16px;height:16px;margin:-8px;border-radius:50%;border:2px solid #fde047;animation:ping 2s ease-out infinite}
 .radar .capl{position:absolute;right:-2%;top:8%;font:600 9px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#fef08a;text-shadow:0 1px 8px #000}
-.hh .ev{width:100%;max-width:290px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px 16px}
+.hh .ev{width:100%;max-width:290px;background:rgba(5,12,32,.3);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:14px 16px}
 .hh .ev .k{font:600 10px 'JetBrains Mono',monospace;letter-spacing:.14em;color:#bae6fd}.hh .ev .n{margin:5px 0 0;font-weight:700;color:#fff}
 .hh .ev .c{font-size:1.9rem;font-weight:800;color:#fda4af}
 .hh .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.16);margin-top:6px;overflow:hidden}.hh .bar i{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#fb7185)}
@@ -417,7 +416,7 @@ if page == PAGES[0]:
 
     if HERO:  # full-screen, animated photo background for the whole Home page
         n_ = len(HERO)
-        scrim = "linear-gradient(180deg,rgba(4,9,24,.50),rgba(4,9,24,.76))"
+        scrim = "linear-gradient(90deg,rgba(4,9,24,.55),rgba(4,9,24,0) 62%),linear-gradient(180deg,rgba(4,9,24,.12),rgba(4,9,24,.5))"
         seg, fr = 100 / n_, []
         for k_ in range(n_):
             s_ = k_ * seg
