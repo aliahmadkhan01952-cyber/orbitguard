@@ -60,10 +60,10 @@ st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap');
 html,body,.stApp,.stMarkdown,p,label,h1,h2,h3,h4,button,input,textarea{font-family:'Inter',system-ui,sans-serif}
 .stApp{background:linear-gradient(180deg,#071433 0%,#0b1d44 60%,#0d2250 100%);color:#e2e8f0}
-.stApp::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(1px 1px at 207px 338px,rgba(255,255,255,0.52),transparent),radial-gradient(1.4px 1px at 192px 303px,rgba(255,255,255,0.53),transparent),radial-gradient(1.4px 1px at 24px 49px,rgba(255,255,255,0.72),transparent),radial-gradient(1px 1px at 51px 287px,rgba(255,255,255,0.71),transparent),radial-gradient(1.4px 1px at 119px 327px,rgba(255,255,255,0.81),transparent),radial-gradient(1px 1.4px at 304px 208px,rgba(255,255,255,0.52),transparent),radial-gradient(1px 1px at 290px 73px,rgba(255,255,255,0.64),transparent),radial-gradient(1px 1.4px at 65px 297px,rgba(255,255,255,0.65),transparent),radial-gradient(1.4px 1px at 57px 302px,rgba(255,255,255,0.79),transparent),radial-gradient(1px 1px at 54px 285px,rgba(255,255,255,0.86),transparent),radial-gradient(1.4px 1px at 321px 110px,rgba(255,255,255,0.75),transparent),radial-gradient(1.4px 1px at 165px 243px,rgba(255,255,255,0.79),transparent),radial-gradient(1px 1px at 158px 132px,rgba(255,255,255,0.90),transparent),radial-gradient(1.4px 1px at 46px 299px,rgba(255,255,255,0.65),transparent),radial-gradient(1px 1px at 234px 152px,rgba(255,255,255,0.80),transparent),radial-gradient(1px 1px at 267px 219px,rgba(255,255,255,0.58),transparent),radial-gradient(1px 1px at 255px 220px,rgba(255,255,255,0.52),transparent),radial-gradient(1.4px 1px at 290px 298px,rgba(255,255,255,0.89),transparent),radial-gradient(1px 1px at 184px 309px,rgba(255,255,255,0.75),transparent),radial-gradient(1px 1px at 52px 143px,rgba(255,255,255,0.74),transparent),radial-gradient(1.4px 1px at 36px 163px,rgba(255,255,255,0.82),transparent),radial-gradient(1.4px 1px at 150px 202px,rgba(255,255,255,0.94),transparent),radial-gradient(1px 1px at 241px 186px,rgba(255,255,255,0.58),transparent),radial-gradient(1px 1px at 35px 116px,rgba(255,255,255,0.88),transparent),radial-gradient(1px 1.4px at 131px 208px,rgba(255,255,255,0.70),transparent),radial-gradient(1px 1px at 90px 234px,rgba(255,255,255,0.70),transparent),radial-gradient(1px 1px at 225px 286px,rgba(255,255,255,0.64),transparent),radial-gradient(1px 1px at 354px 199px,rgba(255,255,255,0.98),transparent);background-size:360px 360px;animation:tw 5s ease-in-out infinite alternate}
-.stApp::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(1px 1px at 185px 159px,rgba(255,255,255,0.62),transparent),radial-gradient(1px 1px at 501px 191px,rgba(255,255,255,0.63),transparent),radial-gradient(1px 1px at 434px 552px,rgba(255,255,255,0.68),transparent),radial-gradient(1.4px 1px at 133px 532px,rgba(255,255,255,0.98),transparent),radial-gradient(1.4px 1.4px at 60px 472px,rgba(255,255,255,0.95),transparent),radial-gradient(1.4px 1.4px at 406px 412px,rgba(255,255,255,0.70),transparent),radial-gradient(1px 1px at 415px 68px,rgba(255,255,255,0.60),transparent),radial-gradient(1px 1px at 171px 117px,rgba(255,255,255,0.67),transparent),radial-gradient(1px 1px at 5px 159px,rgba(255,255,255,0.77),transparent),radial-gradient(1px 1.4px at 31px 77px,rgba(255,255,255,0.94),transparent),radial-gradient(1.4px 1px at 157px 263px,rgba(255,255,255,0.98),transparent),radial-gradient(1.4px 1px at 490px 130px,rgba(255,255,255,0.56),transparent),radial-gradient(1px 1px at 496px 500px,rgba(255,255,255,0.66),transparent),radial-gradient(1px 1px at 355px 276px,rgba(255,255,255,0.74),transparent),radial-gradient(1.4px 1px at 533px 28px,rgba(255,255,255,0.60),transparent),radial-gradient(1.4px 1px at 155px 32px,rgba(255,255,255,0.88),transparent),radial-gradient(1px 1.4px at 98px 272px,rgba(255,255,255,0.76),transparent),radial-gradient(1px 1px at 233px 550px,rgba(255,255,255,0.77),transparent),radial-gradient(1.4px 1px at 233px 204px,rgba(255,255,255,0.90),transparent),radial-gradient(1px 1.4px at 237px 209px,rgba(255,255,255,0.76),transparent),radial-gradient(1px 1.4px at 34px 33px,rgba(255,255,255,0.90),transparent),radial-gradient(1px 1px at 203px 357px,rgba(255,255,255,0.72),transparent),
+.stApp::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-size:cover;background-position:center}
+.stApp::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(1px 1px at 207px 338px,rgba(255,255,255,0.52),transparent),radial-gradient(1.4px 1px at 192px 303px,rgba(255,255,255,0.53),transparent),radial-gradient(1.4px 1px at 24px 49px,rgba(255,255,255,0.72),transparent),radial-gradient(1px 1px at 51px 287px,rgba(255,255,255,0.71),transparent),radial-gradient(1.4px 1px at 119px 327px,rgba(255,255,255,0.81),transparent),radial-gradient(1px 1.4px at 304px 208px,rgba(255,255,255,0.52),transparent),radial-gradient(1px 1px at 290px 73px,rgba(255,255,255,0.64),transparent),radial-gradient(1px 1.4px at 65px 297px,rgba(255,255,255,0.65),transparent),radial-gradient(1.4px 1px at 57px 302px,rgba(255,255,255,0.79),transparent),radial-gradient(1px 1px at 54px 285px,rgba(255,255,255,0.86),transparent),radial-gradient(1.4px 1px at 321px 110px,rgba(255,255,255,0.75),transparent),radial-gradient(1.4px 1px at 165px 243px,rgba(255,255,255,0.79),transparent),radial-gradient(1px 1px at 158px 132px,rgba(255,255,255,0.90),transparent),radial-gradient(1.4px 1px at 46px 299px,rgba(255,255,255,0.65),transparent),radial-gradient(1px 1px at 234px 152px,rgba(255,255,255,0.80),transparent),radial-gradient(1px 1px at 267px 219px,rgba(255,255,255,0.58),transparent),radial-gradient(1px 1px at 255px 220px,rgba(255,255,255,0.52),transparent),radial-gradient(1.4px 1px at 290px 298px,rgba(255,255,255,0.89),transparent),radial-gradient(1px 1px at 184px 309px,rgba(255,255,255,0.75),transparent),radial-gradient(1px 1px at 52px 143px,rgba(255,255,255,0.74),transparent),radial-gradient(1.4px 1px at 36px 163px,rgba(255,255,255,0.82),transparent),radial-gradient(1.4px 1px at 150px 202px,rgba(255,255,255,0.94),transparent),radial-gradient(1px 1px at 241px 186px,rgba(255,255,255,0.58),transparent),radial-gradient(1px 1px at 35px 116px,rgba(255,255,255,0.88),transparent),radial-gradient(1px 1.4px at 131px 208px,rgba(255,255,255,0.70),transparent),radial-gradient(1px 1px at 90px 234px,rgba(255,255,255,0.70),transparent),radial-gradient(1px 1px at 225px 286px,rgba(255,255,255,0.64),transparent),radial-gradient(1px 1px at 354px 199px,rgba(255,255,255,0.98),transparent),radial-gradient(1px 1px at 185px 159px,rgba(255,255,255,0.62),transparent),radial-gradient(1px 1px at 501px 191px,rgba(255,255,255,0.63),transparent),radial-gradient(1px 1px at 434px 552px,rgba(255,255,255,0.68),transparent),radial-gradient(1.4px 1px at 133px 532px,rgba(255,255,255,0.98),transparent),radial-gradient(1.4px 1.4px at 60px 472px,rgba(255,255,255,0.95),transparent),radial-gradient(1.4px 1.4px at 406px 412px,rgba(255,255,255,0.70),transparent),radial-gradient(1px 1px at 415px 68px,rgba(255,255,255,0.60),transparent),radial-gradient(1px 1px at 171px 117px,rgba(255,255,255,0.67),transparent),radial-gradient(1px 1px at 5px 159px,rgba(255,255,255,0.77),transparent),radial-gradient(1px 1.4px at 31px 77px,rgba(255,255,255,0.94),transparent),radial-gradient(1.4px 1px at 157px 263px,rgba(255,255,255,0.98),transparent),radial-gradient(1.4px 1px at 490px 130px,rgba(255,255,255,0.56),transparent),radial-gradient(1px 1px at 496px 500px,rgba(255,255,255,0.66),transparent),radial-gradient(1px 1px at 355px 276px,rgba(255,255,255,0.74),transparent),radial-gradient(1.4px 1px at 533px 28px,rgba(255,255,255,0.60),transparent),radial-gradient(1.4px 1px at 155px 32px,rgba(255,255,255,0.88),transparent),radial-gradient(1px 1.4px at 98px 272px,rgba(255,255,255,0.76),transparent),radial-gradient(1px 1px at 233px 550px,rgba(255,255,255,0.77),transparent),radial-gradient(1.4px 1px at 233px 204px,rgba(255,255,255,0.90),transparent),radial-gradient(1px 1.4px at 237px 209px,rgba(255,255,255,0.76),transparent),radial-gradient(1px 1.4px at 34px 33px,rgba(255,255,255,0.90),transparent),radial-gradient(1px 1px at 203px 357px,rgba(255,255,255,0.72),transparent),
  radial-gradient(900px 500px at 12% -5%,rgba(56,189,248,.16),transparent),radial-gradient(800px 460px at 100% 10%,rgba(167,139,250,.16),transparent);
- background-size:560px 560px,100% 100%,100% 100%;background-repeat:repeat,no-repeat,no-repeat;animation:tw 8s ease-in-out infinite alternate-reverse}
+ background-size:360px 360px,560px 560px,100% 100%,100% 100%;background-repeat:repeat,repeat,no-repeat,no-repeat;animation:tw 7s ease-in-out infinite alternate}
 @keyframes tw{from{opacity:.45}to{opacity:1}}
 [data-testid="stAppViewContainer"],[data-testid="stSidebar"]{position:relative;z-index:1}
 header[data-testid="stHeader"]{background:transparent}
@@ -132,6 +132,31 @@ button[data-baseweb="tab"][aria-selected="true"]{color:#fff}
 [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) *{color:#fff!important;font-weight:700}
 .sb-card{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);border-radius:16px;padding:14px;font-size:.84rem}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#34d399;margin-right:7px;box-shadow:0 0 10px #34d399}
+.hh{display:flex;gap:26px;align-items:center;padding:34px 36px;border-radius:26px;background:rgba(5,12,32,.42);backdrop-filter:blur(7px);
+ border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 70px -30px #000;margin-bottom:8px}
+.hh .hl{flex:1.3;min-width:0}.hh .hr{flex:.9;display:flex;flex-direction:column;align-items:center;gap:14px}
+.hh .tag{display:inline-flex;align-items:center;gap:8px;font:600 10px 'JetBrains Mono',monospace;letter-spacing:.16em;color:#7dd3fc}
+.hh .ht{margin:12px 0 10px;font-size:clamp(1.8rem,3.6vw,2.9rem);line-height:1.08;font-weight:800;letter-spacing:-.025em;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+.hh .hs{color:#dbeafe;font-size:1.05rem;line-height:1.55;max-width:560px;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+.hh .hst{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+.hh .hst div{min-width:120px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:11px 14px}
+.hh .hst b{display:block;font-size:1.45rem;color:#fff}.hh .hst span{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:#bae6fd}
+.hh .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 12px #34d399;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.3}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes ping{0%{transform:scale(.4);opacity:.95}100%{transform:scale(2.6);opacity:0}}
+.radar{position:relative;width:min(290px,100%);aspect-ratio:1}
+.radar .core{position:absolute;inset:35%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7cc4ff,#1565c0 55%,#0a2f6a);box-shadow:0 0 40px rgba(56,189,248,.7),inset -8px -8px 18px rgba(0,0,0,.45)}
+.radar .orb{position:absolute;border:1px dashed rgba(125,211,252,.55);border-radius:50%;animation:spin 16s linear infinite}
+.radar .o1{inset:15%}.radar .o2{inset:3%;animation-duration:24s;animation-direction:reverse;border-color:rgba(251,113,133,.5)}
+.radar .orb b{position:absolute;left:50%;top:0;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#7dd3fc;box-shadow:0 0 16px #7dd3fc}
+.radar .o2 b{background:#fb7185;box-shadow:0 0 16px #fb7185}
+.radar .o1 em{position:absolute;left:50%;top:0;font-style:normal;font-size:24px;margin:-14px 0 0 -12px;animation:spin 16s linear infinite reverse}
+.radar .cap{position:absolute;right:9%;top:21%;width:16px;height:16px;margin:-8px;border-radius:50%;border:2px solid #fde047;animation:ping 2s ease-out infinite}
+.radar .capl{position:absolute;right:-2%;top:8%;font:600 9px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#fef08a;text-shadow:0 1px 8px #000}
+.hh .ev{width:100%;max-width:290px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px 16px}
+.hh .ev .k{font:600 10px 'JetBrains Mono',monospace;letter-spacing:.14em;color:#bae6fd}.hh .ev .n{margin:5px 0 0;font-weight:700;color:#fff}
+.hh .ev .c{font-size:1.9rem;font-weight:800;color:#fda4af}
+.hh .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.16);margin-top:6px;overflow:hidden}.hh .bar i{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#fb7185)}
+@media(max-width:850px){.hh{flex-direction:column;padding:24px}}
 </style>""", unsafe_allow_html=True)
 
 
@@ -340,10 +365,6 @@ if HERO:  # each page gets its own photo in the banner
     st.markdown('<style>.bimg{background-image:url("' + HERO[PAGES.index(page) % len(HERO)] + '")!important}</style>',
                 unsafe_allow_html=True)
     st.write("")
-    st.markdown(f'<div class="sb-card"><span class="dot"></span><b>Model ready</b><br><br>'
-                f'{meta["events"]:,} real close approaches<br>{meta["high"]} high-risk events<br>'
-                f'{meta["folds"]}-fold cross-validated<br><br><span class="muted">ESA Kelvins dataset.<br>'
-                f'Research prototype, not for operational decisions.</span></div>', unsafe_allow_html=True)
     if st.get_option("theme.base") != "dark":
         st.warning("For the intended look, add .streamlit/config.toml (see README).")
 
@@ -394,9 +415,28 @@ if page == PAGES[0]:
             components.html(html, height=height)
         return True
 
-    if not show_html("scene.html", 470, {"__IMGS__": json.dumps(HERO), "__HAS__": "1" if HERO else "0"}):
-        st.markdown('<div class="hero"><div class="t">Spot dangerous satellite close approaches early</div><div class="s">OrbitGuard '
-                    'estimates the chance that a debris encounter ends up high-risk.</div></div>', unsafe_allow_html=True)
+    if HERO:  # full-screen, animated photo background for the whole Home page
+        n_ = len(HERO)
+        scrim = "linear-gradient(180deg,rgba(4,9,24,.50),rgba(4,9,24,.76))"
+        seg, fr = 100 / n_, []
+        for k_ in range(n_):
+            s_ = k_ * seg
+            fr.append(f"{s_:.2f}%{{background-image:{scrim},var(--i{k_});opacity:0;transform:scale(1)}}")
+            fr.append(f"{s_ + .08 * seg:.2f}%{{opacity:1}}{s_ + .90 * seg:.2f}%{{opacity:1}}")
+            fr.append(f"{s_ + seg - .02:.2f}%{{background-image:{scrim},var(--i{k_});opacity:0;transform:scale(1.12)}}")
+        vars_ = "".join(f'--i{k_}:url("{u_}");' for k_, u_ in enumerate(HERO))
+        st.markdown(f"<style>.stApp::before{{{vars_}animation:hshow {n_ * 13}s linear infinite}}"
+                    f"@keyframes hshow{{{''.join(fr)}100%{{opacity:0}}}}</style>", unsafe_allow_html=True)
+    st.markdown(f'''<div class="hh"><div class="hl"><div class="tag"><span class="dot"></span>REAL SATELLITE DATA · ESA</div>
+<div class="ht">Spot dangerous satellite close approaches early</div>
+<div class="hs">OrbitGuard estimates the chance that a debris encounter ends up high-risk, using only warnings from 2+ days before the closest approach.</div>
+<div class="hst"><div><b>{meta["events"]:,}</b><span>Events</span></div><div><b>{meta["high"]}</b><span>High-risk</span></div>
+<div><b>{XG["ap"]:.2f}</b><span>Ranking (base {B["ap"]:.2f})</span></div></div></div>
+<div class="hr"><div class="radar"><div class="orb o2"><b></b></div><div class="orb o1"><b></b><em>🛰️</em></div><div class="core"></div>
+<div class="cap"></div><div class="capl">CLOSE APPROACH</div></div>
+<div class="ev"><div class="k">HIGHEST-RISK EVENT IN DATA</div><div class="n">Event {P.idxmax()}</div><div class="c">{P.max() * 100:.0f}%</div>
+<div class="muted">estimated chance of a high-risk outcome</div><div class="bar"><i style="width:{P.max() * 100:.0f}%"></i></div></div></div></div>''',
+                unsafe_allow_html=True)
     st.markdown('<div class="sec">Live orbit view</div>', unsafe_allow_html=True)
     show_html("globe.html", 480)
     st.write("")
