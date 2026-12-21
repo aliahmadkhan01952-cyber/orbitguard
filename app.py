@@ -156,6 +156,14 @@ button[data-baseweb="tab"][aria-selected="true"]{color:#fff}
 .hh .ev .c{font-size:1.9rem;font-weight:800;color:#fda4af}
 .hh .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.16);margin-top:6px;overflow:hidden}.hh .bar i{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#fb7185)}
 @media(max-width:850px){.hh{flex-direction:column;padding:24px}}
+.banner{background:rgba(5,12,32,.5);backdrop-filter:blur(10px)}.bimg,.bshade{display:none}
+.card{background:rgba(6,14,36,.76)}
+[data-testid="stPlotlyChart"],[data-testid="stDataFrame"]{background:rgba(6,14,36,.76)}
+[data-testid="stFileUploaderDropzone"]{background:rgba(6,14,36,.72)}
+[data-testid="stExpander"]{background:rgba(6,14,36,.72)}
+[data-baseweb="input"],[data-baseweb="select"]>div{background:rgba(6,14,36,.8)!important}
+.stApp h1,.stApp h2,.stApp h3,.stApp h4{text-shadow:0 2px 10px rgba(0,0,0,.7)}
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] p,[data-testid="stCaptionContainer"]{text-shadow:0 1px 8px rgba(0,0,0,.75)}
 </style>""", unsafe_allow_html=True)
 
 
@@ -360,8 +368,10 @@ with st.sidebar:
     st.write("")
     page = st.radio("Menu", PAGES, key="nav", label_visibility="collapsed")
 
-if HERO:  # each page gets its own photo in the banner
-    st.markdown('<style>.bimg{background-image:url("' + HERO[PAGES.index(page) % len(HERO)] + '")!important}</style>',
+if HERO and page != PAGES[0]:  # every content page gets its own full-screen photo (Home has the slideshow)
+    st.markdown('<style>.stApp::before{background-image:linear-gradient(180deg,rgba(4,9,24,.58),rgba(4,9,24,.86)),url("'
+                + HERO[PAGES.index(page) % len(HERO)] + '");animation:kbg 44s ease-in-out infinite alternate}'
+                '@keyframes kbg{from{transform:scale(1)}to{transform:scale(1.13) translate(-1.4%,-1%)}}</style>',
                 unsafe_allow_html=True)
     st.write("")
     if st.get_option("theme.base") != "dark":
