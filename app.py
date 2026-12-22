@@ -73,7 +73,7 @@ footer{visibility:hidden}
 @keyframes flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(251,113,133,.4)}50%{box-shadow:0 0 0 12px rgba(251,113,133,0)}}
 @keyframes kb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.14) translate(-2.2%,-1.6%)}}
-iframe{border-radius:24px;border:1px solid rgba(255,255,255,.12)!important;box-shadow:0 24px 60px -20px rgba(0,0,0,.9),0 0 60px -30px #38bdf8}
+iframe{border:none!important;background:transparent!important;border-radius:0;box-shadow:none}
 .hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#07101f,#14285a,#2b2a7a,#4c2a8a);background-size:240% 240%;animation:flow 14s ease infinite;
  border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:38px 42px;margin-bottom:24px}
 .hero .t{font-size:2.2rem;font-weight:800;color:#fff;line-height:1.15;letter-spacing:-.02em}
@@ -164,35 +164,57 @@ button[data-baseweb="tab"][aria-selected="true"]{color:#fff}
 [data-baseweb="input"],[data-baseweb="select"]>div{background:rgba(6,14,36,.8)!important}
 .stApp h1,.stApp h2,.stApp h3,.stApp h4{text-shadow:0 2px 10px rgba(0,0,0,.7)}
 [data-testid="stMain"] [data-testid="stMarkdownContainer"] p,[data-testid="stCaptionContainer"]{text-shadow:0 1px 8px rgba(0,0,0,.75)}
+/* flat, box-free look */
+.card{background:none!important;border:none;border-top:2px solid var(--tone,#38bdf8);border-radius:0;box-shadow:none;backdrop-filter:none;padding:12px 4px 0 0}
+.card:hover{transform:none;box-shadow:none}
+.card .val{font-size:2rem}
+.step .n{background:none;width:auto;height:auto;font-size:1.7rem;color:#38bdf8;margin-bottom:2px;justify-content:flex-start}
+.chip{background:none;border:none;padding:0 18px 0 0;margin:0 0 10px;color:#bae6fd;font-weight:600}
+.chip:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#38bdf8;margin-right:8px}
+.banner{background:none;border:none;box-shadow:none;backdrop-filter:none;padding:4px 0 2px;margin:0 0 8px;border-radius:0}
+.ph .pt{font-size:2.1rem}
+.verdict{background:none!important;border:none;border-left:3px solid;border-radius:0;box-shadow:none;animation:none;backdrop-filter:none;padding:4px 0 4px 16px;margin:6px 0 14px}
+.verdict.hi{border-left-color:#fb7185}.verdict.lo{border-left-color:#34d399}
+.hh .hst div,.hh .ev{background:none!important;border:none;border-left:2px solid rgba(255,255,255,.4);border-radius:0;backdrop-filter:none;padding:2px 0 2px 14px;min-width:0}
+[data-testid="stPlotlyChart"],[data-testid="stDataFrame"]{background:none!important;border:none;box-shadow:none;padding:0;backdrop-filter:none;border-radius:0}
+[data-testid="stExpander"],[data-testid="stExpander"] details{background:none!important;border:none!important;border-bottom:1px solid rgba(255,255,255,.18)!important;border-radius:0!important}
+[data-baseweb="input"],[data-baseweb="select"]>div{background:transparent!important;border:none!important;border-bottom:1px solid rgba(255,255,255,.4)!important;border-radius:0!important}
+[data-testid="stFileUploaderDropzone"]{background:transparent;border:1px dashed rgba(255,255,255,.45);border-radius:6px}
+.stButton>button,.stDownloadButton>button,[data-testid="stFormSubmitButton"]>button{background:transparent!important;border:none!important;
+ border-bottom:1px solid rgba(255,255,255,.55)!important;border-radius:0!important;box-shadow:none!important;padding:.4rem .15rem;color:#fff}
+.stButton>button:hover,.stDownloadButton>button:hover,[data-testid="stFormSubmitButton"]>button:hover{transform:none;border-bottom-color:#38bdf8!important;color:#7dd3fc}
+button[kind="primary"],button[kind="primaryFormSubmit"],[data-testid^="stBaseButton-primary"]{background:transparent!important;border:none!important;
+ border-bottom:2px solid #38bdf8!important;border-radius:0!important;box-shadow:none!important;color:#7dd3fc!important;font-weight:700}
+[data-testid="stMain"] div[role="radiogroup"] label{border:none;border-bottom:2px solid transparent;border-radius:0;background:none;padding:4px 2px;margin-right:16px}
+[data-testid="stMain"] div[role="radiogroup"] label:has(input:checked){background:none!important;border-bottom-color:#38bdf8}
+[data-testid="stSidebar"]{background:rgba(4,9,24,.4);backdrop-filter:blur(6px);border-right:none}
+.brand .lg{display:none}
+[data-testid="stSidebar"] div[role="radiogroup"] label{padding:9px 6px 9px 14px;border-radius:0;border-left:2px solid transparent}
+[data-testid="stSidebar"] div[role="radiogroup"] label:hover{background:none;border-left-color:rgba(255,255,255,.45);transform:none}
+[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked){background:none!important;box-shadow:none!important;border-left-color:#38bdf8}
 </style>""", unsafe_allow_html=True)
 
 
 
-ICONS = [("Events", "🛰️"), ("High-risk", "⚠️"), ("Ranking", "📈"), ("precision", "🎯"), ("Precision", "🎯"),
-         ("Recall", "📡"), ("F2", "🏆"), ("Alert", "🚨"), ("Critical", "🔥"), ("Highest", "📍"), ("Typical", "📊"),
-         ("Caught", "✅"), ("False", "⚠️"), ("Missed", "❌"), ("Messages", "✉️"), ("inputs", "🧩"), ("Chance", "🎲"),
-         ("Risk", "☄️"), ("Actual", "🔎"), ("threshold", "🎚️")]
 TONES = [("Critical", RED), ("Missed", RED), ("False", AMBER), ("Alert", AMBER), ("Caught", GREEN)]
 
 
 def card(label, value, sub=""):
-    ic = next((i for k, i in ICONS if k.lower() in label.lower()), "✨")
     tone = next((c for k, c in TONES if k.lower() in label.lower()), ACCENT)
-    return (f'<div class="card" style="--tone:{tone}"><div class="ic">{ic}</div><div class="lbl">{label}</div>'
+    return (f'<div class="card" style="--tone:{tone}"><div class="lbl">{label}</div>'
             f'<div class="val">{value}</div><div class="sub">{sub}</div></div>')
 
 
 def head(icon, title):
-    st.markdown(f'<div class="banner"><div class="bimg"></div><div class="bshade"></div>'
-                f'<div class="ph"><div class="pi">{icon}</div><div class="pt">{title}</div></div></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="banner"><div class="ph"><div class="pt">{title}</div></div></div>', unsafe_allow_html=True)
 
 
 def verdict(alert, p=None):
     extra = f" ({p:.0%} estimated chance)" if p is not None else ""
     if alert:
-        return ('<div class="verdict hi"><div class="h">🚨 High risk' + extra + '</div>'
+        return ('<div class="verdict hi"><div class="h">High risk' + extra + '</div>'
                 'Recommended: prioritise this event for analyst review and prepare a manoeuvre plan.</div>')
-    return ('<div class="verdict lo"><div class="h">✅ Low risk' + extra + '</div>'
+    return ('<div class="verdict lo"><div class="h">Low risk' + extra + '</div>'
             'Recommended: continue routine monitoring.</div>')
 
 
@@ -353,8 +375,7 @@ def prep(raw):
     return F, pr, fin["risk"].reindex(F.index)
 
 
-PAGES = ["🏠 Home", "🔮 Assess an event", "📂 Score a file", "🔎 Explore events", "📊 Performance",
-         "🧪 Operator Lab", "📘 Guide"]
+PAGES = ["Home", "Assess an event", "Score a file", "Explore events", "Performance", "Operator Lab", "Guide"]
 st.session_state.setdefault("nav", PAGES[0])
 
 
@@ -363,7 +384,7 @@ def go_to(page):
 
 
 with st.sidebar:
-    st.markdown('<div class="brand"><div class="lg">🛰️</div><div><div class="nm">OrbitGuard</div>'
+    st.markdown('<div class="brand"><div><div class="nm">OrbitGuard</div>'
                 '<div class="muted">Collision risk assistant</div></div></div>', unsafe_allow_html=True)
     st.write("")
     page = st.radio("Menu", PAGES, key="nav", label_visibility="collapsed")
@@ -441,7 +462,7 @@ if page == PAGES[0]:
 <div class="hs">OrbitGuard estimates the chance that a debris encounter ends up high-risk, using only warnings from 2+ days before the closest approach.</div>
 <div class="hst"><div><b>{meta["events"]:,}</b><span>Events</span></div><div><b>{meta["high"]}</b><span>High-risk</span></div>
 <div><b>{XG["ap"]:.2f}</b><span>Ranking (base {B["ap"]:.2f})</span></div></div></div>
-<div class="hr"><div class="radar"><div class="orb o2"><b></b></div><div class="orb o1"><b></b><em>🛰️</em></div><div class="core"></div>
+<div class="hr"><div class="radar"><div class="orb o2"><b></b></div><div class="orb o1"><b></b></div><div class="core"></div>
 <div class="cap"></div><div class="capl">CLOSE APPROACH</div></div>
 <div class="ev"><div class="k">HIGHEST-RISK EVENT IN DATA</div><div class="n">Event {P.idxmax()}</div><div class="c">{P.max() * 100:.0f}%</div>
 <div class="muted">estimated chance of a high-risk outcome</div><div class="bar"><i style="width:{P.max() * 100:.0f}%"></i></div></div></div></div>''',
@@ -466,14 +487,14 @@ if page == PAGES[0]:
     st.write("")
     st.subheader("Start here")
     b = st.columns(3)
-    b[0].button("🔮 Assess one event", on_click=go_to, args=(PAGES[1],), width="stretch", type="primary")
-    b[1].button("📂 Score a whole file", on_click=go_to, args=(PAGES[2],), width="stretch")
-    b[2].button("🔎 Explore real events", on_click=go_to, args=(PAGES[3],), width="stretch")
+    b[0].button("Assess one event", on_click=go_to, args=(PAGES[1],), width="stretch", type="primary")
+    b[1].button("Score a whole file", on_click=go_to, args=(PAGES[2],), width="stretch")
+    b[2].button("Explore real events", on_click=go_to, args=(PAGES[3],), width="stretch")
     st.write("")
     st.subheader("Highest-risk events in the data")
     top = pd.DataFrame({"Chance of high risk": P * 100, "Latest risk": base, "Actual final risk": y}) \
         .sort_values("Chance of high risk", ascending=False).head(10)
-    top["Status"] = np.where(FLAG[top.index], "🚨 Alert", "OK")
+    top["Status"] = np.where(FLAG[top.index], "Alert", "OK")
     st.dataframe(top.round(2), width="stretch", column_config={"Chance of high risk": st.column_config.ProgressColumn(
         format="%.0f%%", min_value=0, max_value=100)})
 
@@ -534,8 +555,8 @@ elif page == PAGES[2]:
                 'tiers, charts and a deep dive on every event.</div></div>', unsafe_allow_html=True)
     c1, c2, c3 = st.columns([1, 1, 3])
     if True:
-        c1.download_button("⬇️ Example file", EXAMPLE.to_csv(index=False), "example_upload.csv", width="stretch")
-        c2.button("▶ Try the example", on_click=lambda: st.session_state.update(use_ex=True), width="stretch", type="primary")
+        c1.download_button("Example file", EXAMPLE.to_csv(index=False), "example_upload.csv", width="stretch")
+        c2.button("Try the example", on_click=lambda: st.session_state.update(use_ex=True), width="stretch", type="primary")
     up = st.file_uploader("Upload CSV or ZIP", type=["csv", "zip"], label_visibility="collapsed")
     raw, src = None, None
     try:
@@ -585,7 +606,7 @@ elif page == PAGES[2]:
     alert = pr >= thr_u
     tier = pd.cut(pr, [-1, thr_u / 2, thr_u, max(0.6, thr_u + 0.01), 2],
                   labels=["Low", "Watch", "Alert", "Critical"]).astype(str)
-    st.markdown(f'<span class="chip">📄 {src}</span><span class="chip">{len(raw):,} messages</span>'
+    st.markdown(f'<span class="chip">{src}</span><span class="chip">{len(raw):,} messages</span>'
                 f'<span class="chip">{len(pr):,} events scored</span><span class="chip">{cov:.0%} of model inputs found</span>',
                 unsafe_allow_html=True)
     k = st.columns(5)
@@ -598,7 +619,7 @@ elif page == PAGES[2]:
         st.warning("Your file has only some of the inputs the model was trained on. Missing inputs are treated as "
                    "unknown, so these scores are less reliable than scores for full ESA data.")
     st.write("")
-    out = pd.DataFrame({"Chance of high risk": (pr * 100).round(1), "Tier": tier, "Status": np.where(alert, "🚨 Alert", "OK"),
+    out = pd.DataFrame({"Chance of high risk": (pr * 100).round(1), "Tier": tier, "Status": np.where(alert, "Alert", "OK"),
                         "Latest risk": F["risk"].round(2), "Messages": F["n_messages"].astype(int)})
     out["Calibrated (ESA basis)"] = (calibrate(pr.to_numpy()) * 100).round(1)
     known = act.notna()
@@ -606,10 +627,10 @@ elif page == PAGES[2]:
         hi = act >= HIGH
         out["Actual final risk"] = act.round(2)
         out["Outcome"] = np.select([known & alert & hi, known & alert & ~hi, known & ~alert & hi, known & ~alert & ~hi],
-                                   ["✅ Caught", "⚠️ False alarm", "❌ Missed", "✅ Correctly safe"], "")
+                                   ["Caught", "False alarm", "Missed", "Correctly safe"], "")
     out = out.sort_values("Chance of high risk", ascending=False)
     TC = {"Critical": RED, "Alert": AMBER, "Watch": ACCENT, "Low": GREEN}
-    tOv, tEv, tDive, tQ = st.tabs(["📈 Overview", "🎯 Events", "🔬 Deep dive", "🧪 Data quality"])
+    tOv, tEv, tDive, tQ = st.tabs(["Overview", "Events", "Deep dive", "Data quality"])
 
     with tOv:
         r1 = st.columns(3)
@@ -654,8 +675,8 @@ elif page == PAGES[2]:
         st.dataframe(out, width="stretch", height=430, column_config={"Chance of high risk": st.column_config.ProgressColumn(
             format="%.1f%%", min_value=0, max_value=100)})
         d1, d2, _ = st.columns([1, 1, 3])
-        d1.download_button("⬇️ All results", out.to_csv(), "scored_events.csv", type="primary", width="stretch")
-        d2.download_button("⬇️ Alerts only", out[out.Status != "OK"].to_csv(), "alerts.csv", width="stretch")
+        d1.download_button("All results", out.to_csv(), "scored_events.csv", type="primary", width="stretch")
+        d2.download_button("Alerts only", out[out.Status != "OK"].to_csv(), "alerts.csv", width="stretch")
         if known.any():
             st.subheader("Checked against the real outcomes in this file")
             hi, al = act[known] >= HIGH, alert[known]
@@ -781,7 +802,7 @@ elif page == PAGES[4]:
 elif page == PAGES[5]:
     head("🧪", "Operator Lab")
     st.caption("Judge the model on your own terms: set your costs, see honest probabilities, and test it on your own data.")
-    tPl, tCal, tVal, tRep = st.tabs(["💰 Cost planner", "🎯 Calibration", "✅ Validate on your data", "⏪ Replay"])
+    tPl, tCal, tVal, tRep = st.tabs(["Cost planner", "Calibration", "Validate on your data", "Replay"])
 
     with tPl:
         st.info("The ESA data over-represents dangerous events, so results here describe that data. Set the share below "
@@ -861,7 +882,7 @@ elif page == PAGES[5]:
         st.write("Upload your own past conjunction messages (with their final outcome). The model is scored on **your** data "
                  "and every number comes with a range.")
         u1, u2, _ = st.columns([1, 1, 3])
-        u2.button("▶ Try the example", key="lab_ex_btn", on_click=lambda: st.session_state.update(lab_ex=True), width="stretch")
+        u2.button("Try the example", key="lab_ex_btn", on_click=lambda: st.session_state.update(lab_ex=True), width="stretch")
         upl = st.file_uploader("Upload CSV or ZIP", type=["csv", "zip"], key="lab_up", label_visibility="collapsed")
         lraw, lsrc = None, None
         try:
@@ -887,7 +908,7 @@ elif page == PAGES[5]:
                 tt = (Lact[kn] >= HIGH).to_numpy()
                 thr_l = st.slider("Alert when the chance is above", 1, 95, int(round(THR * 100)), format="%d%%") / 100
                 sc, fl = Lpr[kn].to_numpy(), Lpr[kn].to_numpy() >= thr_l
-                st.markdown(f'<span class="chip">📄 {lsrc}</span><span class="chip">{int(kn.sum())} finished events</span>'
+                st.markdown(f'<span class="chip">{lsrc}</span><span class="chip">{int(kn.sum())} finished events</span>'
                             f'<span class="chip">{int(tt.sum())} high-risk</span>', unsafe_allow_html=True)
                 if tt.sum() < 20:
                     st.warning(f"Only {int(tt.sum())} high-risk events: the ranges below are very wide. Do not draw firm conclusions.")

@@ -1,7 +1,7 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><style>:root{color-scheme:dark}</style><meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/satellite.js/4.1.3/satellite.min.js"></script>
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0b1d44;font-family:Inter,system-ui,sans-serif;color:#e2e8f0}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:transparent;font-family:Inter,system-ui,sans-serif;color:#e2e8f0}
 canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
 .g{position:absolute;background:rgba(9,22,52,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16);border-radius:20px;box-shadow:0 20px 50px -22px #000}
 .t{left:24px;top:24px;width:min(440px,58%);padding:22px 26px}
@@ -81,9 +81,7 @@ const q=pos(o,T+.6,R),a=Math.atan2(q.y-p.y,q.x-p.x);if(o.k=='B'){ctx.fillStyle=o
 if(front&&o.n){ctx.font='500 10px "JetBrains Mono",monospace';ctx.fillStyle='#e0f2fe';ctx.fillText(o.n,cx+p.x+11,cy+p.y+3)}}
 let last=performance.now();
 function frame(t){const dt=Math.min(.05,(t-last)/1e3);last=t;const now=t/1e3;if(!drag)try_+=dt*.04;ry+=(try_-ry)*.08;rx+=(trx-rx)*.08;T+=dt*3.4;
-let g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0d2556');g.addColorStop(1,'#16306e');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-g=ctx.createRadialGradient(W*.66,H*.48,30,W*.66,H*.48,Math.max(W,H)*.75);g.addColorStop(0,'rgba(56,150,255,.30)');g.addColorStop(.55,'rgba(110,70,200,.12)');g.addColorStop(1,'rgba(11,29,68,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-STARS.forEach(s=>{ctx.fillStyle=`rgba(241,245,249,${s.a*(.6+.4*Math.sin(now*s.s+s.p))})`;ctx.beginPath();ctx.arc(s.x*W,s.y*H,s.r,0,TAU);ctx.fill()});
+ctx.clearRect(0,0,W,H);
 const cx=W>700?W*.64:W*.5,cy=H*(W>700?.5:.62),R=Math.min(W*(W>700?.34:.5),H*.36);
 if(LIVE.ok){liveLayer(cx,cy,R,false,now);earth(cx,cy,R);liveLayer(cx,cy,R,true,now)}
 else{OBJ.forEach(o=>{if(o.n&&o.k!='dust')orbit(o,cx,cy,R,false)});OBJ.forEach(o=>obj(o,cx,cy,R,false,now));earth(cx,cy,R);OBJ.forEach(o=>{if(o.n&&o.k!='dust')orbit(o,cx,cy,R,true)});OBJ.forEach(o=>obj(o,cx,cy,R,true,now))}
