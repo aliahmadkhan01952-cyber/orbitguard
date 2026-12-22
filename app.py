@@ -192,6 +192,18 @@ button[kind="primary"],button[kind="primaryFormSubmit"],[data-testid^="stBaseBut
 [data-testid="stSidebar"] div[role="radiogroup"] label{padding:9px 6px 9px 14px;border-radius:0;border-left:2px solid transparent}
 [data-testid="stSidebar"] div[role="radiogroup"] label:hover{background:none;border-left-color:rgba(255,255,255,.45);transform:none}
 [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked){background:none!important;box-shadow:none!important;border-left-color:#38bdf8}
+/* clear, modern buttons */
+.stButton>button,.stDownloadButton>button,[data-testid="stFormSubmitButton"]>button{background:rgba(255,255,255,.07)!important;
+ border:1.5px solid rgba(255,255,255,.6)!important;border-radius:999px!important;padding:.55rem 1.5rem!important;color:#fff!important;
+ font-weight:600;box-shadow:none!important;transition:all .18s}
+.stButton>button p,.stDownloadButton>button p,[data-testid="stFormSubmitButton"]>button p{color:inherit!important;margin:0}
+.stButton>button:hover,.stDownloadButton>button:hover,[data-testid="stFormSubmitButton"]>button:hover{background:rgba(56,189,248,.2)!important;
+ border-color:#38bdf8!important;color:#fff!important;transform:translateY(-2px);box-shadow:0 10px 22px -10px rgba(56,189,248,.8)!important}
+button[kind="primary"],button[kind="primaryFormSubmit"],[data-testid^="stBaseButton-primary"]{background:linear-gradient(135deg,#0ea5e9,#6366f1)!important;
+ border:none!important;border-radius:999px!important;color:#fff!important;font-weight:700;padding:.6rem 1.6rem!important;
+ box-shadow:0 10px 24px -8px rgba(14,165,233,.85)!important}
+button[kind="primary"]:hover,button[kind="primaryFormSubmit"]:hover,[data-testid^="stBaseButton-primary"]:hover{filter:brightness(1.12);color:#fff!important;
+ transform:translateY(-2px);box-shadow:0 14px 28px -8px rgba(14,165,233,.95)!important;background:linear-gradient(135deg,#0ea5e9,#6366f1)!important}
 </style>""", unsafe_allow_html=True)
 
 
