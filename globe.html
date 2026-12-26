@@ -15,11 +15,13 @@ p{margin:0;color:#cbd5e1;font-size:.92rem;line-height:1.5}
 .a .k{font:600 10px 'JetBrains Mono',monospace;letter-spacing:.14em;color:#94a3b8}
 .a .n{margin:6px 0 2px;font-weight:700;color:#fff}.a .c{font-size:2rem;font-weight:800;color:#fda4af}
 .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.14);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#fb7185)}
+.tm{position:absolute;right:26px;top:22px;text-align:right;font:500 11px 'JetBrains Mono',monospace;color:#bae6fd;line-height:1.75;text-shadow:0 1px 8px #000}.tm b{color:#fde047;letter-spacing:.14em}
 .h{left:24px;bottom:22px;font:500 10px 'JetBrains Mono',monospace;color:#bfdbfe;line-height:1.7;text-shadow:0 1px 6px #000}
 .h b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 @media(max-width:700px){.t{width:calc(100% - 48px)}.a,.s{display:none}}
 </style></head><body>
 <canvas id="c"></canvas>
+<div class="tm" id="tm"></div>
 <div class="h"><b style="background:#7dd3fc"></b>Satellites <b style="background:#fda4af;margin-left:10px"></b>Debris <b style="background:#fde047;margin-left:10px"></b>Space stations<br><span id="src">Loading live satellites...</span><br>Drag to rotate</div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),TAU=Math.PI*2,W94=TAU/94;let W,H,dpr;
@@ -43,8 +45,10 @@ const LIVE={objs:[],ok:false,note:'Loading live satellites...'};let issPath=[];
 function parseTLE(t,kind,limit,step){const L=t.split(/\r?\n/).map(s=>s.trim()).filter(Boolean),o=[];for(let i=0;i+2<L.length;i+=3){if(!L[i+1].startsWith('1 ')||!L[i+2].startsWith('2 '))continue;try{o.push({n:L[i].replace(/^0 /,''),k:kind,rec:satellite.twoline2satrec(L[i+1],L[i+2]),x:0,y:0,z:0,ok:false})}catch(e){}}return o.filter((_,i)=>i%step===0).slice(0,limit)}
 async function load(g,kind,limit,step){const r=await fetch('https://celestrak.org/NORAD/elements/gp.php?GROUP='+g+'&FORMAT=tle');if(!r.ok)throw 0;return parseTLE(await r.text(),kind,limit,step)}
 function geo(rec,d){const pv=satellite.propagate(rec,d);if(!pv||!pv.position)return null;const gd=satellite.eciToGeodetic(pv.position,satellite.gstime(d)),r=1+gd.height/6371*1.8;return{x:r*Math.cos(gd.latitude)*Math.sin(gd.longitude),y:-r*Math.sin(gd.latitude),z:r*Math.cos(gd.latitude)*Math.cos(gd.longitude)}}
+function telemetry(o,d){try{const pv=satellite.propagate(o.rec,d);if(!pv||!pv.position)return;const gd=satellite.eciToGeodetic(pv.position,satellite.gstime(d)),v=pv.velocity,la=satellite.degreesLat(gd.latitude),lo=satellite.degreesLong(gd.longitude);
+document.getElementById('tm').innerHTML='<b>ISS · LIVE</b><br>LAT '+Math.abs(la).toFixed(2)+'° '+(la>=0?'N':'S')+'<br>LON '+Math.abs(lo).toFixed(2)+'° '+(lo>=0?'E':'W')+'<br>ALT '+gd.height.toFixed(0)+' km<br>VEL '+Math.hypot(v.x,v.y,v.z).toFixed(2)+' km/s'}catch(e){}}
 function tick(){const d=new Date();for(const o of LIVE.objs){try{const p=geo(o.rec,d);if(p){o.x=p.x;o.y=p.y;o.z=p.z;o.ok=true}else o.ok=false}catch(e){o.ok=false}}
-const iss=LIVE.objs.find(o=>o.n.startsWith('ISS'));if(iss){issPath=[];for(let m=0;m<=70;m+=2){const p=geo(iss.rec,new Date(d.getTime()+m*60000));if(p)issPath.push(p)}}
+const iss=LIVE.objs.find(o=>o.n.startsWith('ISS'));if(iss){telemetry(iss,d);issPath=[];for(let m=0;m<=70;m+=2){const p=geo(iss.rec,new Date(d.getTime()+m*60000));if(p)issPath.push(p)}}
 document.getElementById('src').textContent='LIVE · '+LIVE.objs.filter(o=>o.ok).length+' real objects · CelesTrak · '+d.toISOString().substr(11,8)+' UTC'}
 async function boot(){if(typeof satellite==='undefined'){LIVE.note='Illustrative orbits (live library unavailable)';document.getElementById('src').textContent=LIVE.note;return}
 const res=await Promise.allSettled([load('stations','st',40,1),load('visual','vis',120,1),load('cosmos-1408-debris','deb',150,1),load('fengyun-1c-debris','deb',150,2),load('starlink','ctl',700,12)]);

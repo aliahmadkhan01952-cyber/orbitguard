@@ -17,12 +17,16 @@ from train import avg_precision, build_features
 HIGH = -6.0
 
 ACCENT, VIOLET, RED, GREEN, AMBER = "#38bdf8", "#a78bfa", "#fb7185", "#34d399", "#fbbf24"
-_grid = dict(gridcolor="rgba(255,255,255,.07)", zerolinecolor="rgba(255,255,255,.12)", linecolor="rgba(255,255,255,.15)")
+ACCENT, VIOLET, RED, GREEN, AMBER = "#38bdf8", "#a78bfa", "#fb7185", "#34d399", "#fbbf24"
+_ax = dict(showgrid=False, zeroline=False, linecolor="rgba(255,255,255,.28)", ticks="outside", tickcolor="rgba(255,255,255,.28)",
+           tickfont=dict(size=11, color="#94a3b8"), title=dict(font=dict(size=12, color="#94a3b8")), automargin=True)
 pio.templates["og"] = go.layout.Template(layout=dict(
-    font=dict(color="#cbd5e1", family="Inter, sans-serif"), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-    colorway=[ACCENT, VIOLET, RED, AMBER, GREEN], xaxis=_grid, yaxis=_grid,
-    hoverlabel=dict(bgcolor="#0b1222", font_color="#e2e8f0", bordercolor="rgba(255,255,255,.2)"),
-    legend=dict(bgcolor="rgba(0,0,0,0)"), title=dict(font=dict(color="#f1f5f9"))))
+    font=dict(color="#cbd5e1", family="Inter, sans-serif", size=12), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+    colorway=[ACCENT, RED, AMBER, GREEN, VIOLET], xaxis=_ax,
+    yaxis=dict(_ax, showgrid=True, gridcolor="rgba(255,255,255,.08)", gridwidth=1, linecolor="rgba(0,0,0,0)", ticks=""),
+    title=dict(font=dict(size=13, color="#e2e8f0", family="JetBrains Mono, monospace"), x=0, xanchor="left"),
+    legend=dict(bgcolor="rgba(0,0,0,0)", font=dict(size=11, color="#cbd5e1")),
+    hoverlabel=dict(bgcolor="#0b1222", font_color="#e2e8f0", bordercolor="rgba(255,255,255,.25)", font_size=12)))
 pio.templates.default = "og"
 px.defaults.template = "og"
 _plotly_chart = st.plotly_chart
@@ -192,6 +196,7 @@ button[kind="primary"],button[kind="primaryFormSubmit"],[data-testid^="stBaseBut
 [data-testid="stSidebar"] div[role="radiogroup"] label{padding:9px 6px 9px 14px;border-radius:0;border-left:2px solid transparent}
 [data-testid="stSidebar"] div[role="radiogroup"] label:hover{background:none;border-left-color:rgba(255,255,255,.45);transform:none}
 [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked){background:none!important;box-shadow:none!important;border-left-color:#38bdf8}
+iframe{color-scheme:dark!important}
 /* clear, modern buttons */
 .stButton>button,.stDownloadButton>button,[data-testid="stFormSubmitButton"]>button{background:rgba(255,255,255,.07)!important;
  border:1.5px solid rgba(255,255,255,.6)!important;border-radius:999px!important;padding:.55rem 1.5rem!important;color:#fff!important;
@@ -413,7 +418,7 @@ if HERO and page != PAGES[0]:  # every content page gets its own full-screen pho
 
 def sty(f, h=340):
     f.update_layout(height=h, margin=dict(l=10, r=10, t=50, b=10), paper_bgcolor="rgba(0,0,0,0)",
-                    plot_bgcolor="rgba(0,0,0,0)", title_font=dict(size=15), legend=dict(orientation="h", y=-0.18))
+                    plot_bgcolor="rgba(0,0,0,0)", title_font=dict(size=13), legend=dict(orientation="h", y=-0.18))
     return f
 
 
